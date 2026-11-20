@@ -123,11 +123,18 @@ const slotMs = (date, shift) => {
     return { start, end: start + shiftMinutes(shift) * 60000 };
 };
 
+const toDateObj = v => {
+    if (!v) return null;
+    if (Array.isArray(v)) return new Date(v[0], (v[1] ?? 1) - 1, v[2] ?? 1, v[3] ?? 0, v[4] ?? 0, v[5] ?? 0);
+    return new Date(String(v).replace(' ', 'T'));
+};
+
 export function attState(s, now = Date.now()) {
     const { start, end } = slotMs(s.date, s);
     const inn = s.attendances.find(a => a.type === 'CHECK_IN');
     const out = s.attendances.find(a => a.type === 'CHECK_OUT');
-    const late = inn ? new Date(inn.at).getTime() - start > GRACE_MIN * 60000 : false;
+    const inDate = toDateObj(inn?.at);
+    const late = inDate && !Number.isNaN(inDate.getTime()) ? inDate.getTime() - start > GRACE_MIN * 60000 : false;
     if (out) return {
         code: 'DONE',
         late,
@@ -137,16 +144,19 @@ export function attState(s, now = Date.now()) {
 
     if (inn) return {
         code: late ? 'LATE' : 'ONTIME',
-        late, inAt: inn.at
+        late,
+        inAt: inn.at
     };
 
     return { code: now > end ? 'ABSENT' : 'WAIT', late: false };
 }
 
 export const workedHours = s => {
-    const inn = s.attendances.find(a => a.type === 'CHECK_IN');
-    const out = s.attendances.find(a => a.type === 'CHECK_OUT');
-    return inn && out ? Math.max(0, Math.round((new Date(out.at) - new Date(inn.at)) / 36e5 * 100) / 100) : 0;
+    const inn = toDateObj(s.attendances.find(a => a.type === 'CHECK_IN')?.at);
+    const out = toDateObj(s.attendances.find(a => a.type === 'CHECK_OUT')?.at);
+    return inn && out && !Number.isNaN(inn.getTime()) && !Number.isNaN(out.getTime())
+        ? Math.max(0, Math.round((out - inn) / 36e5 * 100) / 100)
+        : 0;
 };
 
 export const HR_MODE = cfg.API_MODE;
@@ -334,10 +344,30 @@ export const hr = {
 
     async listSchedule(date) {
         const sid = await getShopId();
-        const [roles, r] = await Promise.all([
+        const [roles, staff] = await Promise.all([
             this.listRoles().catch(() => []),
-            http('GET', `/work-schedule/${sid}`, undefined, { query: { date, size: 100 } }),
+            this.listStaff().catch(() => []),
         ]);
+
+        if (staff.length) {
+            try {
+                const perEmp = await pool(staff, emp =>
+                    http('GET', `/work-schedule/${sid}/attendance/${emp.id}`, undefined, {
+                        query: { startDate: date, endDate: date },
+                    })
+                );
+                const list = perEmp
+                    .flat()
+                    .filter(w => w && (w.status ?? 'SCHEDULED') === 'SCHEDULED')
+                    .map(w => mapSchedule(w, roles));
+                list.forEach(x => scheduleIndex.set(x.id, x));
+                return list;
+            } catch (err) {
+                if (err.status !== 403) throw err;
+            }
+        }
+
+        const r = await http('GET', `/work-schedule/${sid}`, undefined, { query: { date } });
         const rawList = Array.isArray(r) ? r : Array.isArray(r?.content) ? r.content : (r && typeof r === 'object' && r.id != null ? [r] : []);
         const list = rawList
             .filter(w => (w.status ?? 'SCHEDULED') === 'SCHEDULED')
@@ -347,6 +377,30 @@ export const hr = {
     },
 
     async listScheduleRange(from, to) {
+        const sid = await getShopId();
+        const [roles, staff] = await Promise.all([
+            this.listRoles().catch(() => []),
+            this.listStaff().catch(() => []),
+        ]);
+
+        if (staff.length) {
+            try {
+                const perEmp = await pool(staff, emp =>
+                    http('GET', `/work-schedule/${sid}/attendance/${emp.id}`, undefined, {
+                        query: { startDate: from, endDate: to },
+                    })
+                );
+                const list = perEmp
+                    .flat()
+                    .filter(w => w && (w.status ?? 'SCHEDULED') === 'SCHEDULED')
+                    .map(w => mapSchedule(w, roles));
+                list.forEach(x => scheduleIndex.set(x.id, x));
+                return list;
+            } catch (err) {
+                if (err.status !== 403) throw err;
+            }
+        }
+
         const days = [];
         for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
         return (await pool(days, d => this.listSchedule(d))).flat();

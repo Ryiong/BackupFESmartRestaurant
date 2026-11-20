@@ -29,11 +29,21 @@ class AttendancePanel extends HrPanel {
                 <button type="button" data-act="next" aria-label="Ngày sau" class="grid size-9 cursor-pointer place-items-center rounded-lg border border-primary-100 bg-white text-primary-700 hover:border-primary-500">${ICONS.chevR}</button>
                 <p-button data-act="today" label="Hôm nay"></p-button>
                 <p-button data-act="qr" label="QR chấm công" icon="qr" variant="solid"></p-button>
+                <p-button data-act="refresh" icon="reload" label="Làm mới"></p-button>
                 <input type="date" data-pick aria-label="Chọn ngày" class="${INPUT_CLS} w-auto! py-1.5! text-sm">
             </div>
             <div data-sum class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
             <section class="${CARD} p-0! overflow-hidden"><div data-table class="overflow-x-auto"></div></section>
         </div>`;
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        this._onVis = () => { if (!document.hidden) this.reload(); };
+        document.addEventListener('visibilitychange', this._onVis);
+    }
+    disconnectedCallback() {
+        document.removeEventListener('visibilitychange', this._onVis);
     }
 
     async load() { this.state.list = (await hr.listSchedule(this.state.date)).sort((a, b) => hm(a.startTime).localeCompare(hm(b.startTime)) || a.staffName.localeCompare(b.staffName)); }
@@ -125,7 +135,7 @@ class AttendancePanel extends HrPanel {
                 form.addEventListener('submit', e => {
                     e.preventDefault();
                     const v = form.elements.reason.value.trim();
-                     if (!v) { body.querySelector('[data-err]')?.remove(); invalid(form.elements.reason, 'Nhập lý do từ chối'); } else close(v);
+                    if (!v) { body.querySelector('[data-err]')?.remove(); invalid(form.elements.reason, 'Nhập lý do từ chối'); } else close(v);
                 });
                 bindActions(body, { cancel: () => close() });
             },

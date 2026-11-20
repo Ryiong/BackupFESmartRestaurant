@@ -58,7 +58,12 @@ export const emptyState = (title, sub = '') => `
 export const WEEKDAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 export const dmy = s => { const d = parseYmd(s); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
 export const dayLabel = s => `${WEEKDAY[parseYmd(s).getDay()]} (${dmy(s)})`;
-export const clock = iso => iso ? String(iso).slice(11, 16) : '—';
+export const clock = iso => {
+    if (!iso) return '—';
+    if (Array.isArray(iso)) return `${String(iso[3] ?? 0).padStart(2, '0')}:${String(iso[4] ?? 0).padStart(2, '0')}`;
+    const m = String(iso).match(/(\d{2}:\d{2})/);
+    return m ? m[1] : '—';
+};
 export const isToday = s => s === ymd();
 
 export const fmtMoney = n => `${Math.round(n).toLocaleString('vi-VN')} đ`;
