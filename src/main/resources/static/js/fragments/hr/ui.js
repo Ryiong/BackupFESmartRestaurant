@@ -86,6 +86,7 @@ export class HrPanel extends HTMLElement {
         const seq = this._seq = (this._seq ?? 0) + 1;
         try { await this.load(); this.error = null; } catch (err) {
             if (seq !== this._seq) return;
+            if (err.noAccess) { this.innerHTML = notice('Tài khoản này chưa được cấp quyền xem mục này.', 'sky'); return; }
             this.error = err.message || 'Không tải được dữ liệu';
             toast(this.error);
         }

@@ -5,6 +5,8 @@ import { areaService } from '../../services/AreaService.js';
 import { bindActions, confirmDialog, toast } from '../../utils/dialog.js';
 import { esc, money, orderTotal, effectiveCapacity, titleCase } from '../../utils/format.js';
 import { detailHtml, emptyDetailHtml } from './AreaTemplates.js';
+import { printOrder } from '../../services/PrintService.js';
+import { http } from '../../services/HttpClient.js';
 import { areaEditorDialog, orderDialog, pickTableDialog, qrDialog } from './AreaDialogs.js';
 
 const FILTERS = [
@@ -264,6 +266,15 @@ class AreaManager extends HTMLElement {
                     const url = await areaService.tableOrderUrl(t.id);
                     qrDialog({ tableName: titleCase(t.name), url });
                 } catch (err) { toast(err.message || 'Không tạo được QR'); }
+            },
+            print: async el => {
+                const t = this.table;
+                if (!t) return;
+                try {
+                    const order = await http('GET', `/order/table/${t.id}`);
+                    await printOrder(order.id, el.dataset.rule);
+                    toast('Đã gửi lệnh in', 'success');
+                } catch (err) { toast(err.message || 'Không in được'); }
             },
             pay: () => {
                 const table = this.table;

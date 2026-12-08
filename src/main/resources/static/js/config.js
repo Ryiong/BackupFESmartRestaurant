@@ -2,7 +2,7 @@ import './utils/prefs.js';
 import './utils/motion.js';
 export const API_MODE = 'spring';
 
-export const SPRING_BASE = 'http://localhost:8080/smart-restaurant/v1';
+export const SPRING_BASE = '/smart-restaurant/v1';
 export const BASE_URL = '/main/resources/templates';
 export const LOGIN_URL = `${BASE_URL}/auth/login.html`;
 export const REGISTER_URL = `${BASE_URL}/auth/register.html`;
@@ -25,5 +25,18 @@ export const CUSTOMER_ORDER_PATH = `${BASE_URL}/customer/order.html`;
  */
 export const STAFF_BASE_URL = '';
 
-/** Chữ hiển thị khi máy chủ từ chối quyền (403): giao diện không báo lỗi mà hiện "không có nội dung". */
 export const NO_CONTENT = 'Không có nội dung';
+
+
+/* ---------- Máy chủ in ---------- */
+export const HOST_AGENT_URL = 'http://127.0.0.1:9999';
+export const HOST_APP_URL = '';
+
+
+export const PRINTER_AREAS = [{ id: 1, name: 'Bếp' }, { id: 2, name: 'Quầy bar' }];
+export const PRINT_RULES = {
+    KITCHEN_ORDER: { id: 1, areaId: 1, label: 'Phiếu bếp' },
+    VOID_ITEM: { id: 2, areaId: 1, label: 'Phiếu huỷ món' },
+    PROVISIONAL_BILL: { id: 3, areaId: 2, label: 'Phiếu tạm tính' },
+    RECEIPT: { id: 4, areaId: 2, label: 'Hoá đơn' },
+};

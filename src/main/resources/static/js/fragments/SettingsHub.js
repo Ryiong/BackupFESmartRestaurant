@@ -1,4 +1,4 @@
-// <settings-hub>: menu 7 bước bên trái + panel nội dung bên phải, điều hướng bằng location.hash.
+// <settings-hub>: mọi panel nằm chung một trang cuộn; hàng tiêu đề ghim phía trên để nhảy tới từng mục.
 import './AppearancePanel.js';
 import './hr/LocationPanel.js';
 import './hr/RolePanel.js';
@@ -7,14 +7,15 @@ import './hr/ShiftPanel.js';
 import './hr/SchedulePanel.js';
 import './hr/AttendancePanel.js';
 import './hr/PayrollPanel.js';
+import './PrinterPanel.js';
 import { hr, ymd, addDays } from '../services/HrService.js';
 import { esc } from './hr/ui.js';
-import { ICONS } from '../icon.js';
 import { logout } from '../services/HttpClient.js';
 import { getCurrentShop, getShopLocation } from '../services/ShopService.js';
 
 const STEPS = [
     { group: 'Cửa hàng', key: 'location', tag: 'hr-location', icon: 'location', label: 'Cửa hàng & vị trí', desc: 'Thông tin cửa hàng, toạ độ và bán kính cho phép chấm công.' },
+    { group: 'Cửa hàng', key: 'printers', tag: 'app-printers', icon: 'receipt', label: 'Máy in', desc: 'Máy chủ in tại quán và các máy in nhiệt.' },
     { group: 'Nhân sự', key: 'roles', tag: 'hr-roles', icon: 'shield', label: 'Vai trò & phân quyền', desc: 'Tạo các vai trò của cửa hàng và chọn quyền cho từng vai trò.' },
     { key: 'staff', tag: 'hr-staff', icon: 'users', label: 'Nhân viên', desc: 'Đăng ký nhân viên, cấp tài khoản – mật khẩu và gán vai trò.' },
     { key: 'shifts', tag: 'hr-shifts', icon: 'clock', label: 'Ca kíp', desc: 'Định nghĩa các ca làm việc và khung giờ.' },
@@ -32,45 +33,88 @@ class SettingsHub extends HTMLElement {
         this.dataset.ready = '1';
         this.classList.add('block');
         this.innerHTML = `
-        <div class="grid items-start gap-4 pb-6 2xl:grid-cols-[250px_minmax(0,1fr)]">
-            <nav aria-label="Các bước thiết lập" class="min-w-0 rounded-2xl bg-white p-2 shadow-sm md:p-3 2xl:sticky 2xl:top-4">
-                <ol data-steps class="flex gap-1 overflow-x-auto scroll-smooth pb-1 scrollbar-none 2xl:flex-col 2xl:overflow-visible"></ol>
-            </nav>
-            <div class="min-w-0">
-                <div class="mb-3 md:mb-4"><h2 data-title class="text-lg font-bold"></h2><p data-desc class="text-sm text-secondary-700"></p></div>
-                <div data-outlet data-swap></div>
-                <p-button data-act="logout" label="Đăng xuất" icon="logout" variant="danger" class="mt-6"></p-button>
-            </div>
+        <nav aria-label="Các mục cài đặt" class="sticky top-0 z-20 -mx-4 border-b border-primary-100 bg-white px-4 py-2 md:-mx-5 md:px-5">
+            <ul data-steps class="flex gap-1 overflow-x-auto scrollbar-none"></ul>
+        </nav>
+        <div class="pb-6">
+            ${STEPS.map(s => `
+            <section data-section="${s.key}" aria-labelledby="h-${s.key}" class="border-b border-primary-100 py-6">
+                <h2 id="h-${s.key}" class="text-xl font-bold">${esc(s.label)}</h2>
+                <p class="mb-4 text-sm text-secondary-700">${esc(s.desc)}</p>
+                <${s.tag}></${s.tag}>
+            </section>`).join('')}
+            <p-button data-act="logout" label="Đăng xuất" icon="logout" variant="danger" class="mt-6"></p-button>
         </div>`;
+        this.nav = this.querySelector('nav');
         this.steps = this.querySelector('[data-steps]');
-        this.outlet = this.querySelector('[data-outlet]');
-        this.addEventListener('click', e => { if (e.target.closest('[data-act=logout]')) logout(); });
-        this.onHash = () => this.show();
+        this.sections = [...this.querySelectorAll('[data-section]')];
+        this.active = STEPS[0].key;
+
+        this.addEventListener('click', e => {
+            if (e.target.closest('[data-act=logout]')) return logout();
+            const link = e.target.closest('a[href^="#"]');
+            const key = link?.getAttribute('href').slice(1);
+            if (!STEPS.some(s => s.key === key)) return;
+            e.preventDefault();
+            history.replaceState(null, '', `#${key}`);
+            this.go(key, true);
+        });
+        // Panel đang nhập dở thì không tự nạp lại, tránh mất chữ.
+        this.addEventListener('input', e => { const s = e.target.closest('[data-section]'); if (s) s.dataset.dirty = '1'; });
+        this.onHash = () => this.go(location.hash.slice(1), true);
+        this.onScroll = () => this.spy();
         this.onChanged = () => {
-            // Một thao tác ghi có thể phát nhiều sự kiện; gom lại để không bắn loạt request tính số liệu.
+            // Một thao tác ghi có thể phát nhiều sự kiện; gom lại để không bắn loạt request.
             clearTimeout(this.timer);
-            this.timer = setTimeout(() => this.refreshSummary(), 300);
+            const source = document.activeElement?.closest('[data-section]') ?? this.querySelector(`[data-section="${this.active}"]`);
+            delete source?.dataset.dirty;
+            this.timer = setTimeout(() => {
+                this.refreshSummary();
+                this.sections.filter(s => s !== source && !s.dataset.dirty).forEach(s => s.lastElementChild.reload?.());
+            }, 300);
         };
         window.addEventListener('hashchange', this.onHash);
+        window.addEventListener('scroll', this.onScroll, { passive: true });
         window.addEventListener('hr:changed', this.onChanged);
-        this.show();
+        this.drawSteps();
         this.refreshSummary();
+        this.keepAtHash();
     }
 
     disconnectedCallback() {
         window.removeEventListener('hashchange', this.onHash);
+        window.removeEventListener('scroll', this.onScroll);
         window.removeEventListener('hr:changed', this.onChanged);
+        this.resize?.disconnect();
         clearTimeout(this.timer);
         delete this.dataset.ready;
     }
 
-    get key() { const k = location.hash.slice(1); return STEPS.some(s => s.key === k) ? k : STEPS[0].key; }
+    go(key, smooth = false) {
+        const el = this.querySelector(`[data-section="${CSS.escape(key)}"]`);
+        if (!el) return;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - this.nav.offsetHeight, behavior: smooth && !calm ? 'smooth' : 'instant' });
+    }
 
-    show() {
-        const step = STEPS.find(s => s.key === this.key);
-        this.querySelector('[data-title]').textContent = step.label;
-        this.querySelector('[data-desc]').textContent = step.desc;
-        if (this.outlet.firstElementChild?.localName !== step.tag) this.outlet.replaceChildren(document.createElement(step.tag));
+    /** Mở bằng link #mục: các panel nạp dần làm trang cao thêm, nên giữ đúng vị trí tới khi người dùng tự cuộn. */
+    keepAtHash() {
+        const key = location.hash.slice(1);
+        if (!STEPS.some(s => s.key === key)) return;
+        this.resize = new ResizeObserver(() => this.go(key));
+        this.resize.observe(this);
+        const stop = () => this.resize.disconnect();
+        ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => window.addEventListener(t, stop, { once: true, passive: true }));
+        setTimeout(stop, 4000);
+    }
+
+    spy() {
+        const line = this.nav.getBoundingClientRect().bottom + 40;
+        const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+        const el = atEnd ? this.sections.at(-1) : this.sections.filter(s => s.getBoundingClientRect().top <= line).at(-1);
+        const key = (el ?? this.sections[0]).dataset.section;
+        if (key === this.active) return;
+        this.active = key;
         this.drawSteps();
     }
 
@@ -86,19 +130,21 @@ class SettingsHub extends HTMLElement {
     }
 
     drawSteps() {
-        const sub = { location: 'vị trí đã đặt', roles: 'vai trò', staff: 'nhân viên', shifts: 'ca kíp', schedule: 'ca trong 7 ngày tới' };
-        let lastGroup = '';
+        const left = this.steps.scrollLeft;
         this.steps.innerHTML = STEPS.map(s => {
-            const on = s.key === this.key, n = this.summary[s.key];
-            const head = s.group !== lastGroup ? `<li aria-hidden="true" class="hidden px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-secondary-700 first:pt-1 2xl:block">${esc(s.group)}</li>` : '';
-            lastGroup = s.group;
-            return `${head}<li class="shrink-0 grow 2xl:grow-0"><a href="#${s.key}" data-step ${on ? 'aria-current="step"' : ''}
-                class="sr-press flex min-h-11 items-center gap-2.5 rounded-xl border-l-4 px-2.5 py-2 md:px-3 ${on ? 'border-primary-600 bg-primary-100 font-bold text-primary-900' : 'border-transparent text-secondary-800 hover:bg-primary-50'}">
-                <span class="shrink-0 ${on ? 'text-primary-700' : 'text-secondary-600'}">${ICONS[s.icon] ?? ''}</span>
-                <span class="grid"><span class="text-sm font-bold whitespace-nowrap">${esc(s.label)}</span>
-                ${sub[s.key] && n !== undefined ? `<span class="hidden text-xs md:block font-medium text-secondary-700">${n} ${sub[s.key]}</span>` : ''}</span></a></li>`;
+            const on = s.key === this.active, n = this.summary[s.key];
+            const badge = ['roles', 'staff', 'shifts'].includes(s.key) && n !== undefined
+                ? `<span class="rounded-full bg-neutral-100 px-2 text-xs font-bold">${n}</span>` : '';
+            return `<li class="shrink-0"><a href="#${s.key}" ${on ? 'aria-current="true"' : ''}
+                class="sr-press flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-bold whitespace-nowrap ${on ? 'bg-primary-100 text-primary-900' : 'text-secondary-700 hover:bg-primary-50'}">${esc(s.label)}${badge}</a></li>`;
         }).join('');
-        this.steps.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+        this.steps.scrollLeft = left;
+        // Chỉ cuộn ngang hàng tiêu đề, không đụng tới cuộn dọc của trang.
+        const cur = this.steps.querySelector('[aria-current]');
+        if (cur) {
+            const a = cur.getBoundingClientRect(), box = this.steps.getBoundingClientRect();
+            if (a.left < box.left || a.right > box.right) this.steps.scrollLeft += a.left - box.left - 8;
+        }
     }
 }
 

@@ -18,7 +18,7 @@ document.addEventListener('click', e => {
  */
 let shown = false;
 function showNoContent() {
-    if (shown) return;
+    if (shown || document.querySelector('settings-hub')) return; // trang cài đặt báo thiếu quyền theo từng mục
     const nav = document.querySelector('app-navigation');
     const wrap = nav?.nextElementSibling;
     if (!wrap) return;

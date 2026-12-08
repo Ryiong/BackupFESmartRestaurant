@@ -128,6 +128,8 @@ export function detailHtml({ table, area, pay }) {
                 </div>
                 <div class="mt-3 flex flex-col items-start gap-2.5">
                     <p-button data-act="order" label="Đặt món" icon="plus"></p-button>
+                    ${activeCount ? `<p-button data-act="print" data-rule="KITCHEN_ORDER" label="In phiếu bếp" icon="receipt"></p-button>
+                    <p-button data-act="print" data-rule="PROVISIONAL_BILL" label="In tạm tính" icon="receipt"></p-button>` : ''}
                     <p-button data-act="pay" label="THANH TOÁN" variant="solid" ${activeCount ? '' : 'disabled'}></p-button>
                     ${activeCount ? '' : '<p class="text-xs text-secondary-700">Cần đặt ít nhất 1 món để thanh toán.</p>'}
                     ${closeBtn}

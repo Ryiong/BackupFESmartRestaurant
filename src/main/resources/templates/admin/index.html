@@ -28,10 +28,16 @@
                 <stat-ring id="stat-tables" label="Bàn đang phục vụ" value="0" note="Đang tải…" icon="table"></stat-ring>
                 <stat-ring id="stat-products" label="Món đang bán" value="0" note="Đang tải…" icon="food"></stat-ring>
             </div>
-            <div class="px-4 md:px-5">
+                <daily-report class="mt-5 block"></daily-report>
+
+            <div class="px-4 md:px-5 mt-4">
                 <revenue-chart id="revenue-chart-days" title="Doanh thu 14 ngày gần nhất" unit="triệu VNĐ" days="14"></revenue-chart>
                 <revenue-chart id="revenue-chart-month" title="Doanh thu tháng" unit="triệu VNĐ"></revenue-chart>
             </div>
+        </div>
+
+        <div class="mt-8 flex justify-center px-4 pb-6">
+            <p-button id="logout" label="Đăng xuất" icon="logout" variant="danger" class="w-44"></p-button>
         </div>
     </div>
 </body>

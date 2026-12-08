@@ -3,6 +3,7 @@ import { BASE_URL } from '../../config.js';
 import { ICONS } from '../../icon.js';
 import { bindActions, confirmDialog, toast } from '../../utils/dialog.js';
 import { esc, money, hhmm, titleCase, INPUT_CLS } from '../../utils/format.js';
+import { printOrder } from '../../services/PrintService.js';
 import { ordersApi, ymd, addDays } from '../../services/OrderService.js';
 
 const CARD = 'rounded-2xl bg-white p-5 shadow-sm';
@@ -178,6 +179,9 @@ class OrderManager extends HTMLElement {
                 parts.push(`<a href="${AREA_URL}" class="grid min-h-11 place-items-center rounded-lg border-2 border-primary-100 px-3 text-sm font-bold text-primary-700 hover:bg-primary-50">Mở sơ đồ bàn</a>`);
                 parts.push(`<p-button data-act="pay" data-id="${esc(o.entry.tableId)}" label="Thanh toán" icon="check" variant="solid"></p-button>`);
             }
+            if (o.state === 'PAID' && o.id) {
+                parts.push(`<p-button data-act="receipt" data-id="${esc(o.id)}" label="In hoá đơn" icon="receipt"></p-button>`);
+            }
             return parts.length ? `<div class="flex flex-wrap items-center justify-end gap-2">${parts.join('')}</div>` : '';
         };
         const row = o => {
@@ -219,6 +223,12 @@ class OrderManager extends HTMLElement {
             today: () => this.goDate(ymd()),
             stale: el => this.goDate(el.dataset.v),
             toggle: el => { const id = el.dataset.id; s.expanded.has(id) ? s.expanded.delete(id) : s.expanded.add(id); this.drawBody(); },
+            receipt: async el => {
+                try {
+                    await printOrder(el.dataset.id, 'RECEIPT');
+                    toast('Đã gửi lệnh in', 'success');
+                } catch (err) { toast(err.message || 'Không in được'); }
+            },
             pay: async el => {
                 const o = s.open.find(x => String(x.tableId) === el.dataset.id);
                 if (!o || this.busy) return;

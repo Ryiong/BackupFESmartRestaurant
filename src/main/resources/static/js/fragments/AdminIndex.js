@@ -2,9 +2,11 @@ import './AdminNavigation.js';
 import './AdminHeader.js';
 import '../components/StatRing.js';
 import '../components/RevenueChart.js';
+import '../components/DailyReport.js';
 import '../components/PrimaryButton.js';
 import { LOGOUT_BTN } from '../utils/noAccess.js';
 import { API_MODE, NO_CONTENT } from '../config.js';
+import { logout } from '../services/HttpClient.js';
 import { revenueService } from '../services/RevenueService.js';
 import { getTableStats, getProductStats } from '../services/DashboardService.js';
 import { listShops, getCurrentShop, setCurrentShopId, onShopChange, STATUS_LABEL } from '../services/ShopService.js';
@@ -178,8 +180,10 @@ async function init() {
     el.onboarding.hidden = true;
     el.dashboard.hidden = false;
     refresh();
+    document.querySelector('daily-report').load();
 }
 
+$('#logout').addEventListener('click', () => logout());
 $('#onboarding-create').addEventListener('click', createShopFlow);
 onShopChange(() => init());
 
