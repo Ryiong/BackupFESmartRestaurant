@@ -21,12 +21,12 @@ class AppHeader extends HTMLElement {
         this.innerHTML = `
             <header class="flex w-full flex-wrap justify-between items-center gap-2 p-4 md:p-5">
                 <div>
-                    <h4 class="text-text">${title}</h4>
-                    <p class="font-extralight text-text">${dataTitle}</p>
+                    <h1 class="text-2xl text-text">${title}</h1>
+                    <p class="text-sm text-secondary-700">${dataTitle}</p>
                 </div>
                 <div class="flex w-full flex-wrap items-center gap-2 md:w-auto">
                     <div class="flex min-w-0 flex-1 items-center gap-3 md:flex-none">
-                        <img class="size-11 shrink-0 rounded-3xl" src="${userImage}" alt="User Image" />
+                        <img class="size-11 shrink-0 rounded-full bg-primary-100 object-cover text-transparent" src="${userImage}" alt="" onerror="this.style.visibility='hidden'" />
                         <div data-shop>
                             <p class="font-bold text-text">${userName}</p>
                             <p class="text-xs text-support-800">${userRole}

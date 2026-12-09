@@ -22,7 +22,7 @@ class AppRegister extends HTMLElement {
             <form-field label="Họ tên" name="name" autocomplete="name" placeholder="Nguyễn Văn A"></form-field>
             <form-field label="Email" name="email" type="email" autocomplete="email" placeholder="example@email.com"></form-field>
             <form-field label="Số điện thoại" name="phoneNumber" type="tel" autocomplete="tel" placeholder="0901234567"></form-field>
-            <hidden-field label="Password">
+            <hidden-field label="Mật khẩu">
               <hidden-input name="password" autocomplete="new-password" placeholder="Nhập mật khẩu"></hidden-input>
             </hidden-field>
             <p data-error class="${ERR}"></p>

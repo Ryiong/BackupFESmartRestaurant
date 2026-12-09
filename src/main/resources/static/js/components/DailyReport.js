@@ -1,11 +1,16 @@
+import './StatRing.js';
 import { getReports } from '../services/ReportService.js';
 import { esc, money, titleCase, INPUT_CLS } from '../utils/format.js';
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const num = v => Number(v || 0).toLocaleString('vi-VN');
-const card = (title, rows) => `<section class="rounded-2xl bg-white p-5 shadow-sm"><h3 class="mb-2 font-bold">${title}</h3>
-    ${rows.length ? `<ul class="divide-y divide-primary-50 text-sm">${rows.map(([k, v]) => `<li class="flex justify-between gap-3 py-2"><span>${esc(k)}</span><b class="tabular-nums">${esc(v)}</b></li>`).join('')}</ul>`
-        : '<p class="text-sm text-secondary-700">Không có dữ liệu.</p>'}</section>`;
+// Cùng giao diện với <stat-ring>: nền support-50, gạch chân primary, tiêu đề đậm.
+const card = (title, rows) => `<section class="bg-support-50 p-4 border-b-2 border-primary-500"><h3 class="mb-1 text-sm font-bold text-primary-600">${title}</h3>
+    ${rows.length ? `<ul class="divide-y divide-primary-100">${rows.map(([k, v]) => `<li class="flex items-baseline justify-between gap-3 py-2 text-sm text-text"><span class="min-w-0 wrap-break-word">${esc(k)}</span><b class="shrink-0 text-lg tabular-nums">${esc(v)}</b></li>`).join('')}</ul>`
+        : '<p class="text-xs font-medium text-support-900">Không có dữ liệu.</p>'}</section>`;
+const ring = (label, value, icon, note, total = 0) =>
+    `<stat-ring label="${label}" value="${Number(value) || 0}" total="${total}" icon="${icon}" note="${note}"></stat-ring>`;
+const GRID = 'grid gap-5 md:grid-cols-2 xl:grid-cols-3';
 
 class DailyReport extends HTMLElement {
     connectedCallback() {
@@ -13,7 +18,7 @@ class DailyReport extends HTMLElement {
         this.dataset.ready = '1';
         this.innerHTML = `<div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold">Báo cáo trong ngày</h2>
             <input type="date" aria-label="Ngày báo cáo" class="${INPUT_CLS} w-auto!" value="${today()}" max="${today()}"></div>
-            <div data-out class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>`;
+            <div data-out class="grid gap-5"></div>`;
         this.querySelector('input').addEventListener('change', () => this.load());
     }
 
@@ -32,9 +37,17 @@ class DailyReport extends HTMLElement {
         const o = r.DAILY_ORDER_STATISTICS ?? {}, a = r.DAILY_ATTENDANCE_STATISTICS ?? {};
         const list = (key, name, value) => (r[key] ?? []).slice(0, 8).map(x => [titleCase(x[name]), value(x)]);
         const total = s => Number(s.cashRevenue || 0) + Number(s.bankingRevenue || 0);
-        out.innerHTML = [
-            card('Đơn hàng', [['Đang chờ', num(o.pending)], ['Đã thanh toán', num(o.completed)], ['Đã huỷ', num(o.cancelled)]]),
-            card('Chấm công', [['Đúng giờ đủ ca', num(a.validCount)], ['Đi muộn', num(a.lateCount)], ['Về sớm', num(a.earlyLeaveCount)]]),
+        const orders = ['pending', 'completed', 'cancelled'].reduce((sum, k) => sum + Number(o[k] || 0), 0);
+        const ofOrders = `Trên ${num(orders)} đơn trong ngày`;
+        const rings = [
+            ring('Đơn đang chờ', o.pending, 'clock', ofOrders, orders),
+            ring('Đơn đã thanh toán', o.completed, 'check', ofOrders, orders),
+            ring('Đơn đã huỷ', o.cancelled, 'close', ofOrders, orders),
+            ring('Đúng giờ đủ ca', a.validCount, 'fingerprint', 'Chấm công trong ngày'),
+            ring('Đi muộn', a.lateCount, 'warning', 'Chấm công trong ngày'),
+            ring('Về sớm', a.earlyLeaveCount, 'logout', 'Chấm công trong ngày'),
+        ];
+        const lists = [
             card('Món bán chạy', list('DAILY_SELLING_PRODUCTS_RANKING', 'productName', x => num(x.saleQuantity))),
             card('Món bị huỷ', list('ORDER_ITEM_CANCELLATION_REPORT', 'productName', x => num(x.cancelledQuantity))),
             card('Nguyên liệu tiêu hao', list('DAILY_INGREDIENT_CONSUMPTION', 'ingredientName', x => num(x.totalConsumption))),
@@ -43,7 +56,8 @@ class DailyReport extends HTMLElement {
                 return `${num(Math.min(...v))} / ${num(Math.max(...v))}`;
             })),
             card('Doanh thu các cửa hàng', [...(r.DAILY_SHOP_REVENUE_RANKING ?? [])].sort((x, y) => total(y) - total(x)).map(s => [titleCase(s.shopName), money(total(s))])),
-        ].join('');
+        ];
+        out.innerHTML = `<div class="${GRID}">${rings.join('')}</div><div class="${GRID}">${lists.join('')}</div>`;
     }
 }
 

@@ -28,12 +28,12 @@ class AppLogin extends HTMLElement {
     this.innerHTML = `
         <div class="w-full max-w-md">
         <form id="login-form" class="w-full" novalidate>
-            <h1 class="mb-2">Welcome</h1>
+            <h1 class="mb-2">Đăng nhập</h1>
             ${(safeNext() ?? '').includes('/staff/attendance') ? '<p role="status" class="mb-4 rounded-xl bg-primary-50 p-3 text-sm font-semibold text-primary-800">Đăng nhập tài khoản nhân viên để chấm công. Sau khi đăng nhập bạn sẽ quay lại màn hình chấm công.</p>' : ''}
             <form-field id-input="login-form-username" label="Email" name="email" type="email" autocomplete="email" placeholder="example@email.com"></form-field>
 
             <div id="login-form__field" class="mb-4.5" data-field="">
-              <label id="login-form-pw__label" for="login-form-pw" class="block mb-1.5 font-semibold">Password</label>
+              <label id="login-form-pw__label" for="login-form-pw" class="block mb-1.5 font-semibold">Mật khẩu</label>
               <div id="login-form__pw" class="relative">
                 <hidden-input id-input="login-form-pw" name="password" placeholder="Nhập mật khẩu" class="mb-1.5 text-right"></hidden-input>
               </div>

@@ -89,7 +89,6 @@
     --font-weight-bold: 700;
     --font-weight-extrabold: 800;
     --tracking-wide: 0.025em;
-    --tracking-wider: 0.05em;
     --leading-tight: 1.25;
     --leading-snug: 1.375;
     --leading-relaxed: 1.625;
@@ -970,9 +969,6 @@
   .rounded-2xl {
     border-radius: var(--radius-2xl);
   }
-  .rounded-3xl {
-    border-radius: var(--radius-3xl);
-  }
   .rounded-full {
     border-radius: calc(infinity * 1px);
   }
@@ -1157,12 +1153,6 @@
   }
   .bg-primary-50 {
     background-color: var(--color-primary-50);
-  }
-  .bg-primary-50\/40 {
-    background-color: color-mix(in srgb, #fffbe6 40%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-primary-50) 40%, transparent);
-    }
   }
   .bg-primary-50\/60 {
     background-color: color-mix(in srgb, #fffbe6 60%, transparent);
@@ -1374,6 +1364,9 @@
   .pr-8 {
     padding-right: calc(var(--spacing) * 8);
   }
+  .pb-1 {
+    padding-bottom: var(--spacing);
+  }
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
   }
@@ -1473,10 +1466,6 @@
   .font-extrabold {
     --tw-font-weight: var(--font-weight-extrabold);
     font-weight: var(--font-weight-extrabold);
-  }
-  .font-extralight {
-    --tw-font-weight: var(--font-weight-extralight);
-    font-weight: var(--font-weight-extralight);
   }
   .font-medium {
     --tw-font-weight: var(--font-weight-medium);
@@ -1605,6 +1594,9 @@
   .text-text {
     color: var(--color-text);
   }
+  .text-transparent {
+    color: transparent;
+  }
   .text-warn-fg {
     color: var(--color-warn-fg);
   }
@@ -1671,6 +1663,10 @@
   }
   .shadow-xl {
     --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .ring {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-1 {
@@ -1961,6 +1957,9 @@
     .md\:ml-24 {
       margin-left: calc(var(--spacing) * 24);
     }
+    .md\:ml-auto {
+      margin-left: auto;
+    }
     .md\:block {
       display: block;
     }
@@ -2041,6 +2040,9 @@
     }
     .md\:gap-2 {
       gap: calc(var(--spacing) * 2);
+    }
+    .md\:overflow-visible {
+      overflow: visible;
     }
     .md\:overflow-y-auto {
       overflow-y: auto;
@@ -2145,12 +2147,12 @@
   }
   h2 {
     font-family: var(--font-sans);
-    font-size: 1.875rem;
+    font-size: 1.25rem;
     font-weight: 700;
   }
   h3 {
     font-family: var(--font-sans);
-    font-size: 1.5rem;
+    font-size: 1.0625rem;
     font-weight: 700;
   }
   h4 {

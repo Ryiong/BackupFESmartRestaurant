@@ -48,7 +48,7 @@ class OrderManager extends HTMLElement {
                 <button type="button" data-act="next" aria-label="Ngày sau" class="grid size-9 cursor-pointer place-items-center rounded-lg border border-primary-100 bg-white text-primary-700 hover:border-primary-500">${ICONS.chevR}</button>
                 <p-button data-act="today" label="Hôm nay"></p-button>
                 <input type="date" data-pick aria-label="Chọn ngày" class="${INPUT_CLS} w-auto! py-1.5! text-sm">
-                <div data-chips class="ml-auto flex flex-wrap gap-1.5" role="group" aria-label="Lọc theo trạng thái"></div>
+                <div data-chips class="flex w-full gap-1.5 overflow-x-auto pb-1 md:ml-auto md:w-auto md:flex-wrap md:overflow-visible md:pb-0" role="group" aria-label="Lọc theo trạng thái"></div>
                 <p-button data-act="refresh" label="Làm mới" icon="reload"></p-button>
             </div>
             <div data-sum class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
