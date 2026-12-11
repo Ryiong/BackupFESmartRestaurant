@@ -24,7 +24,7 @@ class AppLogin extends HTMLElement {
   }
 
   render() {
-    this.classList.add('flex', 'min-h-dvh', 'w-full', 'items-center', 'justify-center', 'px-5', 'py-8');
+    this.classList.add('flex', 'min-h-dvh', 'w-full', 'items-center', 'justify-center', 'px-5', 'py-8', 'app-login');
     this.innerHTML = `
         <div class="w-full max-w-md">
         <form id="login-form" class="w-full" novalidate>

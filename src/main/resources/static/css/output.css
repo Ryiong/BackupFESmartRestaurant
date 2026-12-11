@@ -82,7 +82,6 @@
     --text-3xl--line-height: calc(2.25 / 1.875);
     --text-4xl: 2.25rem;
     --text-4xl--line-height: calc(2.5 / 2.25);
-    --font-weight-extralight: 200;
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
@@ -96,7 +95,6 @@
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
-    --radius-3xl: 1.5rem;
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --aspect-video: 16 / 9;
     --default-transition-duration: 150ms;
@@ -2684,6 +2682,33 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   animation-delay: 0ms !important;
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
+}
+.app-login {
+  position: relative;
+  isolation: isolate;
+  background-color: #a8d8f0;
+  overflow: hidden;
+  padding-bottom: clamp(120px, 22vh, 260px);
+}
+.app-login::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 -0% 0;
+  width: 100%;
+  aspect-ratio: 1920 / 1009;
+  background: url("../assets/backgroundan.svg") no-repeat center top / 100% auto;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (min-width: 1920px) {
+  .app-login::before {
+    width: auto;
+    height: 45dvh;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    background-size: auto 100%;
+  }
 }
 @property --tw-translate-x {
   syntax: "*";

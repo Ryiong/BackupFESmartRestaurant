@@ -834,3 +834,34 @@ html[data-motion="off"] *::after {
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Try st */
+.app-login {
+  position: relative;
+  isolation: isolate;
+  background-color: #a8d8f0;
+  overflow: hidden;     
+  padding-bottom: clamp(120px, 22vh, 260px);
+}
+
+.app-login::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 -0% 0;
+  width: 100%;
+  aspect-ratio: 1920 / 1009;
+  background: url("../assets/backgroundan.svg") no-repeat center top / 100% auto;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* @media (min-width: 1920px) {
+  .app-login::before {
+    width: auto;
+    height: 45dvh;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    background-size: auto 100%;
+  } */
+}
