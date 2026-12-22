@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chấm công</title>
+    <link href="/statics/css/output.css" rel="stylesheet">
+</head>
+
+<body class="min-h-dvh">
+    <main class="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+        <header class="flex items-center justify-center gap-3">
+            <span data-icon="logo" aria-hidden="true" class="block size-12 text-primary-surface"></span>
+            <h2 class="text-primary-surface">Chấm công</h2>
+        </header>
+        <p id="message" class="rounded-2xl bg-app-white p-3 text-center empty:hidden" aria-live="polite"></p>
+        <div id="content" class="flex flex-col gap-3"></div>
+    </main>
+
+    <script type="module" src="/statics/js/fragments/Attendance.js"></script>
+</body>
+
+</html>

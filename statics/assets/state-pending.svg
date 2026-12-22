@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24"><style data-sva="1">.sva{animation:sva-spin 4s linear infinite both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes sva-spin{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@media (prefers-reduced-motion:reduce){.sva{animation:none!important}}
+.svga{animation:sva-heart 1.4s cubic-bezier(.45,0,.55,1) infinite both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes sva-heart{0%,42%,100%{transform:none}14%{transform:scale(1.12)}28%{transform:scale(.98)}35%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.sva{animation:none!important}}</style>
+  <defs>
+    <style>
+      .cls-1{fill:none;stroke:#985712;stroke-linecap:round;stroke-miterlimit:10}
+      .cls-2{fill:#985712}
+    </style>
+  </defs>
+  <title>Artboard 1</title>
+  
+<g style="animation-delay: 0s;"><g id="Layer_1" data-name="Layer 1">
+    <g class="sva" style="animation-delay: 0s;">
+      <path d="M19.143 14.857 L22 12 C22 17.523 17.523 22 12 22 C6.477 22 2 17.523 2 12 C2 6.477 6.477 2 12 2" class="cls-1"/>
+    </g>
+    <g class="svga" style="animation-delay: 0s;"><g>
+      <circle cx="12" cy="12" r="1" class="cls-2"/>
+    </g></g>
+    <g class="svga" style="animation-delay: -0.06s;"><g>
+      <g>
+        <g>
+          <path d="M11.625 12 L11.625 5 C11.625 4.793 11.793 4.625 12 4.625 C12.207 4.625 12.375 4.793 12.375 5 L12.375 12 C12.375 12.207 12.207 12.375 12 12.375 C11.793 12.375 11.625 12.207 11.625 12" class="cls-2"/>
+          <path d="M12 2.975 L12.375 4.55 L12.9 5.975 L12 5.45 L11.1 5.975 L11.625 4.55 Z" class="cls-2"/>
+        </g>
+      </g>
+    </g></g>
+    <g class="svga" style="animation-delay: -0.12s;"><g>
+      <g>
+        <g>
+          <path d="M12.24 11.712 L15.437 14.383 C15.596 14.516 15.617 14.753 15.485 14.912 C15.352 15.071 15.115 15.092 14.956 14.959 L11.76 12.288 C11.601 12.155 11.579 11.918 11.712 11.76 C11.845 11.601 12.082 11.579 12.24 11.712" class="cls-2"/>
+          <path d="M16.751 15.97 L15.302 15.247 L13.872 14.737 L14.852 14.383 L15.026 13.355 L15.783 14.672 Z" class="cls-2"/>
+        </g>
+      </g>
+    </g></g>
+  </g></g></svg>

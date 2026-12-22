@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    root: 'src',
+    root: '',
     server: {
-        host: true,
+        host: '127.0.0.1',
         port: 5173,
         allowedHosts: true,
-        open: '/main/resources/templates/auth/login.html',
+        open: '/templates/auth.html',
         proxy: {
             '/smart-restaurant': {
                 target: 'http://localhost:8080',

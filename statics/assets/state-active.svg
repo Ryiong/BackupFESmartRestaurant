@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24"><style data-sva="1">.sva{animation:sva-twinkle 2s cubic-bezier(.45,0,.55,1) infinite both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes sva-twinkle{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.sva{animation:none!important}}</style>
+  <defs>
+    <style>
+      .cls-1{fill:#0B650D;stroke:#0B650D;stroke-width:0.75;stroke-miterlimit:10}
+      .cls-2{fill:none;stroke:#0B650D;stroke-width:1.5;stroke-linecap:round;stroke-miterlimit:10}
+    </style>
+  </defs>
+  <title>Artboard 1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g class="sva" style="animation-delay: 0s;"><g>
+      <circle cx="12" cy="12" r="1" class="cls-1"/>
+    </g></g>
+    <g class="sva" style="animation-delay: -0.2s;"><g>
+      <path d="M8.918 16.151 C6.783 13.753 6.733 10.41 8.904 8.014" class="cls-2"/>
+    </g></g>
+    <g class="sva" style="animation-delay: -0.8s;"><g>
+      <path d="M15 16 C17.134 13.602 17.185 10.259 15.014 7.863" class="cls-2"/>
+    </g></g>
+    <g class="sva" style="animation-delay: -0.6s;"><g>
+      <path d="M5.675 18.172 C2.567 14.822 1.811 9.006 5.714 5.886" class="cls-2"/>
+    </g></g>
+    <g class="sva" style="animation-delay: -0.4s;"><g>
+      <path d="M18.384 18.285 C21.492 14.935 22.247 9.12 18.345 6" class="cls-2"/>
+    </g></g>
+  </g>
+</svg>

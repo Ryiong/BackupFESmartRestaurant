@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+  <style data-sva="1">.sva{animation:sva-heart 2.5s cubic-bezier(.45,0,.55,1) infinite both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes sva-heart{0%,100%{transform:none}52%{transform:scale(0.25)}}
+@media (prefers-reduced-motion:reduce){.sva{animation:none!important}}</style>
+  <g>
+    <g class="sva" style="animation-delay: 0s;">
+      <g>
+        <path d="M233.19 46.06 L275.47 58.43 L229.35 71.92 L215.87 118.03 L202.38 71.92 L156.26 58.43 L202.38 44.94 L215.87 -1.17 L229.35 44.94 L233.19 46.06" fill="#ffd93d" transform="translate(-19.45 62.74) scale(0.876)"/>
+      </g>
+    </g>
+    <g class="sva" style="animation-delay: -0.06s;">
+      <g>
+        <path xmlns="http://www.w3.org/2000/svg" d="M189.43 48.73 L202.38 44.89 L215.87 -1.17 L229.35 44.94 L275.47 58.43 L256.6 63.83" fill="none" transform="translate(-8.86 67.27) scale(0.876)" stroke-width="5" stroke="#153274" stroke-linecap="round"/>
+      </g>
+      <g>
+        <path xmlns="http://www.w3.org/2000/svg" d="M238.66 69.12 L229.35 71.92 L215.87 118.03 L202.38 71.92 L156.26 58.38 L168.25 54.81" fill="none" transform="translate(-8.86 67.27) scale(0.876)" stroke-width="5" stroke="#153274" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <g>
+    <g xmlns="http://www.w3.org/2000/svg" transform="translate(-99.08 -37.73) scale(0.672)">
+      <g class="sva" style="animation-delay: -1s;">
+        <path d="M233.19 46.06 L275.47 58.43 L229.35 71.92 L215.87 118.03 L202.38 71.92 L156.26 58.43 L202.38 44.94 L215.87 -1.17 L229.35 44.94 L233.19 46.06" fill="#ffd93d" transform="translate(43.34 104.02) scale(0.896)"/>
+      </g>
+      <g class="sva" style="animation-delay: -1.56s;">
+        <path xmlns="http://www.w3.org/2000/svg" d="M189.43 48.73 L202.38 44.89 L215.87 -1.17 L229.35 44.94 L275.47 58.43 L256.6 63.83" fill="none" transform="translate(33.54 100.72) scale(0.896)" stroke-width="4" stroke="#153274" stroke-linecap="round"/>
+        <path xmlns="http://www.w3.org/2000/svg" d="M238.66 69.12 L229.35 71.92 L215.87 118.03 L202.38 71.92 L156.26 58.38 L168.25 54.81" fill="none" transform="translate(33.54 100.72) scale(0.896)" stroke-width="4" stroke="#153274" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <g>
+    <g xmlns="http://www.w3.org/2000/svg" transform="translate(-89.08 -27.73) scale(0.672)">
+      <g class="sva" style="animation-delay: 0s;">
+        <path d="M233.19 46.06 L275.47 58.43 L229.35 71.92 L215.87 118.03 L202.38 71.92 L156.26 58.43 L202.38 44.94 L215.87 -1.17 L229.35 44.94 L233.19 46.06" fill="#ffd93d" transform="translate(133.2 277.72) scale(0.719)"/>
+      </g>
+      <g class="sva" style="animation-delay: -0.06s;">
+        <path xmlns="http://www.w3.org/2000/svg" d="M189.43 48.73 L202.38 44.89 L215.87 -1.17 L229.35 44.94 L275.47 58.43 L256.6 63.83" fill="none" transform="translate(122.49 284.89) scale(0.719)" stroke-width="6" stroke="#153274" stroke-linecap="round"/>
+        <path xmlns="http://www.w3.org/2000/svg" d="M238.66 69.12 L229.35 71.92 L215.87 118.03 L202.38 71.92 L156.26 58.38 L168.25 54.81" fill="none" transform="translate(122.49 284.89) scale(0.719)" stroke-width="6" stroke="#153274" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

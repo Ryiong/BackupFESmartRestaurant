@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="../statics/css/output.css" rel="stylesheet">
+</head>
+
+<body class="w-11/12 max-w-3xl m-auto py-5">
+    <header class="border-b border-gray-200 pb-4">
+        <h1 class="text-3xl font-bold">Thư viện component</h1>
+        <nav class="flex flex-wrap gap-4 pt-2 text-sm"><a class="hover:underline" href="#start">Bắt đầu</a><a
+                class="hover:underline" href="#input">custom-input</a><a class="hover:underline"
+                href="#button">custom-button</a><a class="hover:underline" href="#form">BaseForm</a><a
+                class="hover:underline" href="#navigation">Navigation</a><a class="hover:underline" href="#js">JavaScript</a></nav>
+    </header>
+
+    <main class="flex flex-col gap-10 pt-6">
+        <section id="start" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">Bắt đầu</h2>
+                <p class="text-gray-600">Import component một lần, sau đó dùng thẻ như HTML thường.</p>
+            </div>
+            <pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;script type="module"&gt;
+    import '../statics/js/components/CustomInput.js';
+    import '../statics/js/components/CustomButton.js';
+    import '../statics/js/forms/DemoForm.js'; // form đã tự import input và button
+&lt;/script&gt;</code></pre>
+        </section>
+        <section id="input" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">custom-input</h2>
+                <p class="text-gray-600">Ô nhập có nhãn và vùng báo lỗi.</p>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-2">Thuộc tính</th>
+                            <th class="p-2">Giá trị</th>
+                            <th class="p-2">Mặc định</th>
+                            <th class="p-2">Ý nghĩa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">label</code></td>
+                            <td class="p-2 align-top">string</td>
+                            <td class="p-2 align-top">trống</td>
+                            <td class="p-2 align-top">Tên của input</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">placeholder</code></td>
+                            <td class="p-2 align-top">string</td>
+                            <td class="p-2 align-top">trống</td>
+                            <td class="p-2 align-top">Chữ gợi ý (không dùng cho otp)</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">mode</code></td>
+                            <td class="p-2 align-top">text, password, otp, email…</td>
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">text</code></td>
+                            <td class="p-2 align-top">Kiểu của input</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">length</code>
+                            </td>
+                            <td class="p-2 align-top">số</td>
+                            <td class="p-2 align-top">6</td>
+                            <td class="p-2 align-top">Số ô của input</td>
+                        </tr>
+                    <tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">required</code></td><td class="p-2 align-top">có hoặc không</td><td class="p-2 align-top">không</td><td class="p-2 align-top">Thêm dấu * đỏ sau nhãn</td></tr>
+</tbody>
+                </table>
+            </div>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Văn bản</h3>
+                    <p class="text-sm text-gray-600">Kiểu mặc định.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-input label="Họ tên" placeholder="Nguyễn Văn A"></custom-input>
+                    <custom-input required label="Số điện thoại" placeholder="Bắt buộc nhập"></custom-input>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Email</h3>
+                    <p class="text-sm text-gray-600">Mode khác được truyền vào type của input.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-input mode="email" label="Email" placeholder="name@domain.com"></custom-input>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Mật khẩu</h3>
+                    <p class="text-sm text-gray-600">Bấm icon con mắt để ẩn hoặc hiện.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-input mode="password" label="Mật khẩu" placeholder="Nhập mật khẩu"></custom-input>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">OTP</h3>
+                    <p class="text-sm text-gray-600">Gõ hoặc dán mã. Đủ số sẽ phát sự kiện otp-complete.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-input mode="otp" length="6" label="Mã xác thực"></custom-input>
+                </div>
+            </article>
+        </section>
+        <section id="button" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">custom-button</h2>
+                <p class="text-gray-600">Nút bấm có icon SVG, ba cỡ và hiệu ứng bouncy. Nút rộng theo nội dung, thêm full để chiếm hết hàng.
+                </p>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-2">Thuộc tính</th>
+                            <th class="p-2">Giá trị</th>
+                            <th class="p-2">Mặc định</th>
+                            <th class="p-2">Đổi khi đang chạy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">text</code></td>
+                            <td class="p-2 align-top">string</td>
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">Submit</code>
+                            </td>
+                            <td class="p-2 align-top">Có</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">type</code></td>
+                            <td class="p-2 align-top">button, submit, reset</td>
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">button</code>
+                            </td>
+                            <td class="p-2 align-top">Không</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">variant</code>
+                            </td>
+                            <td class="p-2 align-top">tên class sau "btn-"</td>
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">agree</code></td>
+                            <td class="p-2 align-top">Không</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">size</code></td>
+                            <td class="p-2 align-top">sm, md, lg</td>
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">md</code></td>
+                            <td class="p-2 align-top">Không</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">icon</code></td>
+                            <td class="p-2 align-top">tên file svg trong assets</td>
+                            <td class="p-2 align-top">không có</td>
+                            <td class="p-2 align-top">Không</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">icon-size</code>
+                            </td>
+                            <td class="p-2 align-top">24, 1.5em, 2rem</td>
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">20px</code></td>
+                            <td class="p-2 align-top">Có</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">disabled</code>
+                            </td>
+                            <td class="p-2 align-top">có hoặc không</td>
+                            <td class="p-2 align-top">không</td>
+                            <td class="p-2 align-top">Có</td>
+                        </tr>
+                    <tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">full</code></td><td class="p-2 align-top">có hoặc không</td><td class="p-2 align-top">không</td><td class="p-2 align-top">Có</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">loading</code></td><td class="p-2 align-top">có hoặc không</td><td class="p-2 align-top">không</td><td class="p-2 align-top">Có</td></tr>
+</tbody>
+                </table>
+            </div>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Cỡ nút</h3>
+                    <p class="text-sm text-gray-600">sm, md, lg.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-button size="sm" text="Nhỏ"></custom-button>
+                    <custom-button size="md" text="Vừa"></custom-button>
+                    <custom-button size="lg" text="Lớn"></custom-button>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Icon</h3>
+                    <p class="text-sm text-gray-600">Tên file, không kèm đuôi .svg.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-button icon="eye-show" text="Icon mặc định"></custom-button>
+                    <custom-button icon="eye-show" icon-size="28" text="Icon 28px"></custom-button>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Vô hiệu hoá</h3>
+                    <p class="text-sm text-gray-600">Mờ đi và không bấm được.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <custom-button disabled text="Không bấm được"></custom-button>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Độ rộng</h3>
+                    <p class="text-sm text-gray-600">Nút thường xếp cạnh nhau, nút full chiếm cả hàng.</p>
+                </header>
+                <div class="demo p-4 flex flex-row flex-wrap items-center gap-3 max-w-sm">
+                    <custom-button text="Gửi lại"></custom-button>
+                    <custom-button variant="cancel" text="Huỷ"></custom-button>
+                    <custom-button full text="Xác nhận"></custom-button>
+                </div>
+            </article>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Đang xử lý</h3>
+                    <p class="text-sm text-gray-600">Thuộc tính loading khoá nút. Hiện chưa có vòng xoay.</p>
+                </header>
+                <div class="demo p-4 flex flex-row flex-wrap items-center gap-3 max-w-sm">
+                    <custom-button loading text="Đang gửi"></custom-button>
+                </div>
+            </article>
+        </section>
+        <section id="form" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">BaseForm</h2>
+                <p class="text-gray-600">Lớp cha cho các form. Mỗi form chỉ khai báo fields và buttons, phần kiểm tra và
+                    gửi dùng chung.</p>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-2">Thành phần</th>
+                            <th class="p-2">Ý nghĩa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">formTitle</code></td><td class="p-2 align-top">Tiêu đề của form. Bỏ trống thì không hiện</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">support</code></td><td class="p-2 align-top">Dòng hỗ trợ nằm trên hàng nút: { text, linkText, href, action }. Có action thì phát form-action, không thì chuyển theo href</td></tr>
+
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">fields</code>
+                            </td>
+                            <td class="p-2 align-top">name, label, mode, placeholder, length, required, check(value,
+                                values)</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">buttons</code>
+                            </td>
+                            <td class="p-2 align-top">text, type, variant, size, action, full, disabled</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">form-submit</code></td>
+                            <td class="p-2 align-top">Phát khi hợp lệ, giá trị trong e.detail</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">form-action</code></td>
+                            <td class="p-2 align-top">Phát khi bấm nút có action</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">form.loading</code></td>
+                            <td class="p-2 align-top">true để khoá các nút trong lúc gửi</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="font-bold">Thuộc tính của mỗi nút trong buttons</h3>
+<div class="overflow-x-auto rounded-lg border border-gray-200"><table class="w-full text-left text-sm"><thead class="bg-gray-50"><tr><th class="p-2">Thuộc tính</th><th class="p-2">Mặc định</th><th class="p-2">Ý nghĩa</th></tr></thead><tbody>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">text</code></td><td class="p-2 align-top">bắt buộc</td><td class="p-2 align-top">Chữ trên nút</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">type</code></td><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">button</code></td><td class="p-2 align-top">submit để gửi form</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">variant</code></td><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">agree</code></td><td class="p-2 align-top">Kiểu màu, ví dụ cancel</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">size</code></td><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">md</code></td><td class="p-2 align-top">sm, md, lg</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">action</code></td><td class="p-2 align-top">trống</td><td class="p-2 align-top">Tên sự kiện gửi kèm form-action</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">full</code></td><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">false</code></td><td class="p-2 align-top">Chiếm cả hàng</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">disabled</code></td><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">false</code></td><td class="p-2 align-top">Khoá nút</td></tr>
+</tbody></table></div>
+            <article class="rounded-xl border border-gray-200">
+                <header class="border-b border-gray-200 px-4 py-3">
+                    <h3 class="font-bold">Demo form</h3>
+                    <p class="text-sm text-gray-600">Bấm khi để trống để xem báo lỗi.</p>
+                </header>
+                <div class="demo p-4 flex flex-col gap-3 max-w-sm">
+                    <demo-form></demo-form>
+                </div>
+            </article>
+            <output id="form-log" class="block max-w-sm rounded bg-gray-100 p-2 font-mono text-sm break-all"
+                aria-live="polite">Kết quả form hiện ở đây</output>
+            <div>
+                <h3 class="font-bold pb-2">Mã nguồn DemoForm (statics/js/forms/DemoForm.js)</h3>
+<pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100"><code>import { BaseForm } from &quot;../components/BaseForm.js&quot;;
+
+class DemoForm extends BaseForm {
+    formTitle = &#x27;Đăng ký&#x27;;
+    support = { text: &#x27;Đã có tài khoản?&#x27;, linkText: &#x27;Đăng nhập&#x27;, action: &#x27;login&#x27; };
+    fields = [
+        { name: &#x27;username&#x27;, label: &#x27;Tên người dùng&#x27;, required: true },
+        {
+            name: &#x27;email&#x27;, label: &#x27;Email&#x27;, mode: &#x27;email&#x27;, required: true,
+            check: v =&gt; /^\S+@\S+\.\S+$/.test(v) ? &#x27;&#x27; : &#x27;Email không hợp lệ&#x27;
+        },
+        { name: &#x27;password&#x27;, label: &#x27;Mật khẩu&#x27;, mode: &#x27;password&#x27;, required: true },
+        {
+            name: &#x27;confirm&#x27;, label: &#x27;Nhập lại mật khẩu&#x27;, mode: &#x27;password&#x27;, required: true,
+            check: (v, all) =&gt; v === all.password ? &#x27;&#x27; : &#x27;Mật khẩu không khớp&#x27;
+        },
+        {
+            name: &#x27;otp&#x27;, label: &#x27;Mã xác thực&#x27;, mode: &#x27;otp&#x27;, length: 6, required: true,
+            check: v =&gt; v.length === 6 ? &#x27;&#x27; : &#x27;Vui lòng nhập đủ 6 số&#x27;
+        }
+    ];
+    buttons = [
+        { text: &#x27;Xác nhận&#x27;, type: &#x27;submit&#x27; },
+        { text: &#x27;Gửi lại mã&#x27;, action: &#x27;resend&#x27;, variant: &#x27;cancel&#x27; },
+        { text: &#x27;Không khả dụng&#x27;, type: &#x27;submit&#x27;, disabled: true, full: true },
+    ];
+}
+
+customElements.define(&#x27;demo-form&#x27;, DemoForm);</code></pre>
+            </div>
+            <div>
+                <h3 class="font-bold pb-2">Nhận dữ liệu từ form</h3>
+<pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100"><code>const form = document.querySelector(&#x27;demo-form&#x27;);
+
+form.addEventListener(&#x27;form-submit&#x27;, async (e) =&gt; {
+    form.loading = true;
+    try {
+        console.log(e.detail); // thay bằng lời gọi API
+    } finally {
+        form.loading = false;
+    }
+});
+
+form.addEventListener(&#x27;form-action&#x27;, (e) =&gt; {
+    if (e.detail === &#x27;resend&#x27;) console.log(&#x27;Gửi lại mã&#x27;);
+    if (e.detail === &#x27;login&#x27;) console.log(&#x27;Chuyển sang đăng nhập&#x27;);
+});</code></pre>
+            </div>
+        </section>
+        <section id="navigation" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">Navigation</h2>
+                <p class="text-gray-600">Thanh điều hướng thu nhỏ được, dùng chung từ fragments/Navigation.js. Thêm mục mới trong hằng MENU của file đó.</p>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50"><tr><th class="p-2">Thành phần</th><th class="p-2">Ý nghĩa</th></tr></thead>
+                    <tbody>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">app-navigation</code></td><td class="p-2 align-top">Thanh điều hướng đầy đủ. Thuộc tính: user-name, user-role, shop-name, shop-address, active</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">data-page="id"</code></td><td class="p-2 align-top">Khối nội dung. Bấm mục có cùng id thì khối hiện ra và mục được tô sáng</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">page-change</code></td><td class="p-2 align-top">Sự kiện khi đổi khối, id nằm trong e.detail. Dùng để tải dữ liệu</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">navigation-logout</code></td><td class="p-2 align-top">Phát trước khi đăng xuất, gọi preventDefault() để tự xử lý</td></tr>
+<tr class="border-t border-gray-200"><td class="p-2 align-top"><code class="rounded bg-gray-100 px-1 font-mono">custom-sidebar, sidebar-group, sidebar-item</code></td><td class="p-2 align-top">Component nền nếu cần một thanh điều hướng khác</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex overflow-hidden rounded-xl border border-gray-200">
+                <app-navigation local target="#nav-demo" style="height: 720px"></app-navigation>
+                <div id="nav-demo" class="flex-1 min-w-0 p-4">
+<section data-page="overview" hidden><h3>Tổng quan</h3><p>Nội dung tổng quan</p></section>
+<section data-page="tables" hidden><h3>Điều phối bàn</h3><p>Nội dung điều phối bàn</p></section>
+<section data-page="orders" hidden><h3>Đơn hàng</h3><p>Nội dung đơn hàng</p></section>
+<section data-page="menu" hidden><h3>Thực đơn</h3><p>Nội dung thực đơn</p></section>
+<section data-page="storage" hidden><h3>Kho nguyên liệu</h3><p>Nội dung kho nguyên liệu</p></section>
+<section data-page="staff" hidden><h3>Nhân sự</h3><p>Nội dung nhân sự</p></section>
+<section data-page="printers" hidden><h3>Thiết lập in</h3><p>Nội dung thiết lập in</p></section>
+<section data-page="shop-settings" hidden><h3>Cài đặt cửa hàng</h3><p>Nội dung cài đặt cửa hàng</p></section>
+<section data-page="settings" hidden><h3>Cài đặt chung</h3><p>Nội dung cài đặt chung</p></section>
+                </div>
+            </div>
+            <pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100"><code>&lt;body class=&quot;flex&quot;&gt;
+    &lt;app-navigation&gt;&lt;/app-navigation&gt;
+
+    &lt;main class=&quot;flex-1 min-w-0 p-5&quot;&gt;
+        &lt;section data-page=&quot;overview&quot;&gt;...&lt;/section&gt;
+        &lt;section data-page=&quot;orders&quot; hidden&gt;...&lt;/section&gt;
+    &lt;/main&gt;
+
+    &lt;script type=&quot;module&quot;&gt;
+        import &#x27;/statics/js/fragments/Navigation.js&#x27;;
+
+        document.addEventListener(&#x27;page-change&#x27;, e =&gt; console.log(e.detail));
+    &lt;/script&gt;
+&lt;/body&gt;</code></pre>
+        </section>
+        <section id="js" class="flex flex-col gap-4 scroll-mt-4">
+            <div>
+                <h2 class="text-xl font-bold">Dùng với JavaScript</h2>
+                <p class="text-gray-600">Đọc giá trị, báo lỗi và nghe sự kiện.</p>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-2">API</th>
+                            <th class="p-2">Ý nghĩa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">input.value</code></td>
+                            <td class="p-2 align-top">Đọc hoặc gán giá trị</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">input.setError('...')</code></td>
+                            <td class="p-2 align-top">Hiện lỗi. Gọi setError() để xoá</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">otp-complete</code></td>
+                            <td class="p-2 align-top">Sự kiện khi nhập đủ mã, mã nằm trong e.detail</td>
+                        </tr>
+                        <tr class="border-t border-gray-200">
+                            <td class="p-2 align-top"><code
+                                    class="rounded bg-gray-100 px-1 font-mono">button.setAttribute('text', '...')</code>
+                            </td>
+                            <td class="p-2 align-top">Đổi chữ trên nút</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="rounded-xl border border-gray-200 p-4 flex flex-col gap-3 max-w-sm">
+                <h3 class="font-bold">Thử trực tiếp</h3>
+                <custom-input id="play-input" label="Nhập gì đó" placeholder="Để trống rồi bấm Kiểm tra"></custom-input>
+                <custom-button id="play-button" text="Kiểm tra"></custom-button>
+                <custom-input id="play-otp" mode="otp" length="4" label="OTP 4 số"></custom-input>
+                <output id="log" class="block rounded bg-gray-100 p-2 font-mono text-sm" aria-live="polite">Kết quả hiện
+                    ở đây</output>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        document.querySelectorAll('.demo').forEach(demo => {
+            const pre = document.createElement('pre');
+            pre.className = 'overflow-x-auto border-t border-gray-200 bg-gray-50 p-4 text-sm';
+            pre.textContent = demo.innerHTML.split('\n').map(line => line.trim()).filter(Boolean).join('\n');
+            demo.after(pre);
+        });
+    </script>
+
+    <script type="module">
+        import '../statics/js/components/CustomInput.js';
+        import '../statics/js/components/CustomButton.js';
+        import '../statics/js/forms/DemoForm.js';
+        import '../statics/js/fragments/Navigation.js';
+
+        // trang design chỉ xem thử, không đăng xuất thật
+        document.querySelector('app-navigation').addEventListener('navigation-logout', e => e.preventDefault());
+
+        const form = document.querySelector('demo-form');
+        const formLog = document.querySelector('#form-log');
+
+        form.addEventListener('form-submit', e => {
+            formLog.textContent = JSON.stringify(e.detail);
+            form.loading = true;
+            setTimeout(() => form.loading = false, 1000); // giả lập gọi API
+        });
+        form.addEventListener('form-action', e => {
+            formLog.textContent = `Hành động: ${e.detail}`;
+        });
+
+        const input = document.querySelector('#play-input');
+        const log = document.querySelector('#log');
+
+        document.querySelector('#play-button').addEventListener('click', () => {
+            const value = input.value.trim();
+            input.setError(value ? '' : 'Vui lòng nhập nội dung');
+            log.textContent = value ? `Giá trị: ${value}` : 'Chưa có giá trị';
+        });
+
+        document.querySelector('#play-otp').addEventListener('otp-complete', e => {
+            log.textContent = `OTP: ${e.detail}`;
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+    <link href="/statics/css/output.css" rel="stylesheet">
+</head>
+
+<body class="invisible flex">
+    <app-navigation variant="admin" local></app-navigation>
+
+    <main class="flex-1 min-w-0">
+        <page-layout data-page="overview" heading="Tổng quan">
+            <div class="grid gap-4 sm:grid-cols-3 xl:max-w-3xl">
+                <div class="flex items-center gap-4 rounded-xl border border-primary-tint bg-app-white p-4">
+                    <span data-icon="shop" aria-hidden="true" class="inline-flex size-7 shrink-0 text-app-success-ov"></span>
+                    <div>
+                        <p class="font-semibold text-primary-on-tint!">Tổng cửa hàng</p>
+                        <p id="total-shops" class="text-2xl! font-bold!">–</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 rounded-xl border border-primary-tint bg-app-white p-4">
+                    <span data-icon="shop" aria-hidden="true" class="inline-flex size-7 shrink-0 text-app-warning-ov"></span>
+                    <div>
+                        <p class="font-semibold text-primary-on-tint!">Chờ duyệt</p>
+                        <p id="total-pending" class="text-2xl! font-bold!">–</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 rounded-xl border border-primary-tint bg-app-white p-4">
+                    <span data-icon="staff" aria-hidden="true" class="inline-flex size-7 shrink-0 text-app-agree"></span>
+                    <div>
+                        <p class="font-semibold text-primary-on-tint!">Người dùng</p>
+                        <p class="text-2xl! font-bold!" title="Chờ API từ máy chủ">–</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid items-start gap-5 xl:grid-cols-[3fr_2fr]">
+                <section class="min-w-0">
+                    <h2 class="uppercase">Thống kê</h2>
+                    <p class="rounded-xl bg-primary-control px-4 py-2" role="note">Máy chủ chưa có API thống kê theo ngày.</p>
+                </section>
+                <section class="rounded-xl border border-primary-control bg-app-white p-4">
+                    <h3 class="uppercase">Phân bố cửa hàng</h3>
+                    <div class="mt-3 flex flex-wrap items-center justify-center gap-6">
+                        <div id="shop-donut"></div>
+                        <ul id="shop-legend" class="flex min-w-52 flex-col gap-2"></ul>
+                    </div>
+                </section>
+            </div>
+        </page-layout>
+
+        <page-layout data-page="shops" heading="Quản lý cửa hàng" hidden>
+            <div class="flex flex-wrap gap-2">
+                <input id="shop-search" type="search" placeholder="Tìm theo tên, địa chỉ, số điện thoại" aria-label="Tìm theo tên, địa chỉ, số điện thoại" class="max-w-sm">
+                <select id="shop-status" aria-label="Lọc trạng thái" class="rounded-lg border border-app-control bg-app-white px-3 py-2 text-sm"><option value="">Tất cả trạng thái</option><option value="pending">Chờ duyệt</option><option value="active">Đang hoạt động</option><option value="rejected">Bị từ chối</option><option value="locked">Đã khoá</option></select>
+            </div>
+            <data-table id="shop-table"></data-table>
+        </page-layout>
+
+        <page-layout data-page="users" heading="Quản lý người dùng" hidden>
+            <p class="rounded-xl bg-primary-control px-4 py-2" role="note">Máy chủ chưa có API quản lý người dùng.</p>
+            <div class="flex flex-wrap gap-2">
+                <input id="user-search" disabled type="search" placeholder="Tìm theo tên, email, số điện thoại" aria-label="Tìm theo tên, email, số điện thoại" class="max-w-sm">
+                <select id="user-type" disabled aria-label="Lọc vai trò" class="rounded-lg border border-app-control bg-app-white px-3 py-2 text-sm"><option value="">Tất cả vai trò</option><option value="ADMIN">Quản trị viên</option><option value="OWNER">Chủ cửa hàng</option><option value="STAFF">Nhân viên</option></select>
+            </div>
+            <data-table id="user-table"></data-table>
+        </page-layout>
+
+        <page-layout data-page="logs" heading="Nhật ký hoạt động" hidden>
+            <p class="rounded-xl bg-primary-control px-4 py-2" role="note">Máy chủ chưa có API nhật ký hoạt động.</p>
+            <div class="flex flex-wrap gap-2">
+                <input id="log-search" disabled type="search" placeholder="Tìm theo người thực hiện, đối tượng" aria-label="Tìm theo người thực hiện, đối tượng" class="max-w-sm">
+                <select id="log-action" disabled aria-label="Lọc hành động" class="rounded-lg border border-app-control bg-app-white px-3 py-2 text-sm"><option value="">Tất cả hành động</option></select>
+            </div>
+            <data-table id="log-table"></data-table>
+        </page-layout>
+
+        <page-layout data-page="settings" heading="Cài đặt chung" hidden>
+            <app-settings></app-settings>
+        </page-layout>
+    </main>
+
+    <app-modal id="reason-modal">
+        <reason-form></reason-form>
+    </app-modal>
+    <app-modal id="confirm-modal">
+        <div class="flex flex-col gap-4 rounded-4xl bg-app-white p-5">
+            <p id="confirm-text" class="text-base! font-semibold"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" data-close class="btn-cancel cursor-pointer rounded-full px-5 py-2 font-bold">Huỷ</button>
+                <button type="button" id="confirm-ok" class="btn-agree cursor-pointer rounded-full px-5 py-2 font-bold">Xác nhận</button>
+            </div>
+        </div>
+    </app-modal>
+    <app-modal id="detail-modal">
+        <div class="flex flex-col gap-4 rounded-4xl bg-app-white p-5">
+            <h2 id="detail-title"></h2>
+            <dl id="detail-list" class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm"></dl>
+            <button type="button" data-close class="btn-cancel cursor-pointer rounded-full px-5 py-2 font-bold">Đóng</button>
+        </div>
+    </app-modal>
+
+    <p id="toast" role="status" hidden></p>
+
+    <script type="module" src="/statics/js/fragments/AdminIndex.js"></script>
+</body>
+
+</html>

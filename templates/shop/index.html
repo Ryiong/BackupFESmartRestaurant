@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop</title>
+    <link href="/statics/css/output.css" rel="stylesheet">
+    <link href="/statics/vendor/leaflet/leaflet.css" rel="stylesheet">
+</head>
+
+<body class="flex">
+    <app-navigation shop-status="loading" local></app-navigation>
+
+    <main class="flex-1 min-w-0">
+        <page-layout data-page="overview" heading="Tổng quan">
+            <status-panel status="loading"></status-panel>
+            <div data-when="active" hidden>
+                <shop-overview></shop-overview>
+            </div>
+        </page-layout>
+        <page-layout data-page="tables" heading="Điều phối bàn" hidden>
+            <tables-page></tables-page>
+        </page-layout>
+        <page-layout data-page="orders" heading="Đơn hàng" hidden>
+            <orders-page></orders-page>
+        </page-layout>
+        <page-layout data-page="menu" heading="Thực đơn" hidden>
+            <menu-page></menu-page>
+        </page-layout>
+        <page-layout data-page="storage" heading="Kho nguyên liệu" hidden>
+            <storage-page></storage-page>
+        </page-layout>
+        <page-layout data-page="shop-settings" heading="Cài đặt cửa hàng" hidden>
+            <shop-settings>
+                <shop-form mode="edit"></shop-form>
+                <p data-message="edit" class="rounded-xl bg-app-white px-4 py-2 text-center empty:hidden"
+                    aria-live="polite"></p>
+            </shop-settings>
+        </page-layout>
+        <page-layout data-page="staff" heading="Nhân sự" hidden>
+            <staff-page></staff-page>
+        </page-layout>
+        <page-layout data-page="printers" heading="Thiết lập in" hidden>
+            <printers-page></printers-page>
+        </page-layout>
+        <page-layout data-page="settings" heading="Cài đặt chung" hidden>
+            <app-settings></app-settings>
+        </page-layout>
+    </main>
+
+    <app-modal data-modal="create">
+        <div class="flex flex-col gap-2">
+            <shop-form></shop-form>
+            <p data-message="create" class="rounded-xl bg-app-white px-4 py-2 text-center empty:hidden"
+                aria-live="polite"></p>
+        </div>
+    </app-modal>
+
+    <script type="module" src="/statics/js/fragments/ShopIndex.js"></script>
+</body>
+
+</html>
