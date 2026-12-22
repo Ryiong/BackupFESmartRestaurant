@@ -5,7 +5,7 @@ import { authorized } from '../services/HttpClient.js';
 import { escapeHTML as esc } from '../utils/format.js';
 import { fillIcons } from '../utils/icon.js';
 
-const EARLY = 30 * 60000; // backend cho chấm sớm/muộn 30 phút
+const EARLY = 30 * 60000;
 
 const params = new URLSearchParams(location.search);
 const shopId = Number(params.get('shop'));
@@ -39,7 +39,6 @@ async function myShifts() {
         authorized('GET', `/work-schedule/${shopId}`, { query: { date: isoDate(day) } })));
     return lists.flatMap(list => list ?? [])
         .filter(w => w.employment?.user?.email === me.email)
-        // ca hôm qua chỉ hiện khi vẫn còn trong giờ chấm
         .filter(w => w.date === isoDate(today) || Date.now() <= windowOf(w).to)
         .sort((a, b) => windowOf(a).from - windowOf(b).from);
 }
@@ -81,7 +80,6 @@ async function load() {
 
 function showLogin() {
     content.innerHTML = '<login-form></login-form>';
-    // trang này chỉ để chấm công, không có đăng ký
     content.querySelector('login-form a')?.closest('p').remove();
 }
 
@@ -139,9 +137,13 @@ content.addEventListener('form-submit', async e => {
     }
 });
 
+addEventListener('session-expired', () => {
+    showLogin();
+    notify('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.', 'error');
+});
+
 fillIcons(document);
 
-// mã QR có hạn, chỉ kiểm tra lúc mở trang để còn thời gian đăng nhập
 const expiredAt = new Date(params.get('exp')).getTime();
 if (!shopId || !params.get('exp')) notify('Hãy quét mã QR chấm công tại cửa hàng.', 'error');
 else if (!(Date.now() <= expiredAt)) notify('Mã QR đã hết hạn, hãy quét lại mã mới.', 'error');

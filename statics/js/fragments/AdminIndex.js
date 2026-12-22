@@ -217,4 +217,6 @@ async function start() {
     await reload();
 }
 
+addEventListener('session-expired', () => location.replace(LOGIN_URL));
+
 start().catch(fail);

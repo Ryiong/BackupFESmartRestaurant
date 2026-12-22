@@ -16,7 +16,7 @@
 
 
 @import "tailwindcss";
-@source "../templates/**/*.html";
+@source "../../templates/**/*.html";
 @source "../js/**/*.js";
 
 @theme {
@@ -68,6 +68,18 @@
     a,
     [role="button"] {
         touch-action: manipulation;
+    }
+
+    /* bấm nhanh nhiều lần không bôi đen chữ */
+    button,
+    [role="button"],
+    summary,
+    output,
+    custom-sidebar,
+    input::file-selector-button,
+    label:has(input[type="checkbox"], input[type="radio"]) {
+        -webkit-user-select: none;
+        user-select: none;
     }
 
     body {

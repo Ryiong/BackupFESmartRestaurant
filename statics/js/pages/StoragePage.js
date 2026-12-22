@@ -1,4 +1,5 @@
 import { authorized } from '../services/HttpClient.js';
+import { ASSETS } from '../utils/format.js';
 import { Ingredients, Documents, Recipes, Categories, Products } from '../services/ResourceServices.js';
 import { ShopPage, badge, button, chips, section, table, modal, num, money, dateTime, formModal, confirmModal, esc } from './ui.js';
 
@@ -13,6 +14,9 @@ const TYPES = { IMPORT: 'Nhập kho', EXPORT: 'Xuất kho', WASTE: 'Hao hụt' }
 const ITEM_LISTS = ['items', 'itemResponses', 'inventoryDocumentItems', 'inventoryDocumentItemResponses', 'details', 'lines'];
 const PREFIX = { IMPORT: 'PN', EXPORT: 'PX', WASTE: 'PH' };
 const docCode = d => `${PREFIX[d.type] ?? 'P'}-${String(d.id).padStart(3, '0')}`;
+
+const stockState = (stock, min) => Number(stock) <= 0 ? ['Hết hàng', 'danger']
+    : Number(stock) <= Number(min) ? ['Sắp hết', 'warning'] : ['Đủ', 'success'];
 const STATUS = { PENDING: ['Chờ duyệt', 'warning'], CONFIRMED: ['Đã duyệt', 'success'], CANCELLED: ['Từ chối', 'danger'] };
 
 const docItems = (doc, ingredients = []) => {
@@ -216,13 +220,16 @@ class StoragePage extends ShopPage {
         if (!ingredients.length) {
             return modal(`<h2 class="text-xl!">Chưa có nguyên liệu</h2><p>Hãy thêm nguyên liệu trước khi tạo phiếu kho.</p><div class="flex justify-end">${button('Đóng', 'close')}</div>`);
         }
+        const level = i => Number(i.currentStock) <= 0 ? 0 : Number(i.currentStock) <= Number(i.minStock) ? 1 : 2;
+        const sorted = [...ingredients].sort((a, b) => level(a) - level(b) || a.name.localeCompare(b.name, 'vi'));
         const line = () => `
-            <div data-line class="grid grid-cols-[minmax(0,1fr)_7rem_2.5rem_auto] items-center gap-2">
-                <select data-ingredient aria-label="Nguyên liệu"><option value="">Chọn nguyên liệu</option>${ingredients.map(i =>
-                    `<option value="${i.id}" data-unit="${esc(i.unit)}">${esc(i.name)}</option>`).join('')}</select>
+            <div data-line class="grid grid-cols-[minmax(0,1fr)_6rem_2.5rem_auto] items-center gap-2 rounded-2xl border border-app-control p-2">
+                <select data-ingredient aria-label="Nguyên liệu"><option value="">Chọn nguyên liệu</option>${sorted.map(i =>
+                    `<option value="${i.id}" data-unit="${esc(i.unit)}">${esc(i.name)} · ${stockState(i.currentStock, i.minStock)[0]} (còn ${num(i.currentStock)} ${esc(i.unit)})</option>`).join('')}</select>
                 <input type="number" min="0" step="any" data-quantity placeholder="Số lượng" aria-label="Số lượng">
                 <span data-unit class="text-sm"></span>
-                <button type="button" data-remove aria-label="Bỏ dòng này" class="grid size-8 place-items-center rounded-full border border-primary-tint text-lg leading-none cursor-pointer hover:bg-primary-tint">×</button>
+                <button type="button" data-remove aria-label="Xoá nguyên liệu khỏi phiếu" class="flex items-center gap-1.5 rounded-xl border border-app-danger bg-app-danger/10 px-3 py-2 text-sm font-bold! text-app-on-danger cursor-pointer hover:bg-app-danger/25"><img src="${ASSETS}/trash.svg" alt="" class="size-4">Xoá</button>
+                <p data-stock class="col-span-full empty:hidden" aria-live="polite"></p>
             </div>`;
         const element = this.form({
             title: 'Tạo phiếu kho',
@@ -242,7 +249,7 @@ class StoragePage extends ShopPage {
                     const quantity = Number(row.querySelector('[data-quantity]').value);
                     if (!select.value && !quantity) continue;
                     if (!select.value) throw new Error('Hãy chọn nguyên liệu cho dòng đã nhập số lượng');
-                    if (!(quantity > 0)) throw new Error(`Hãy nhập số lượng cho ${select.selectedOptions[0].textContent}`);
+                    if (!(quantity > 0)) throw new Error(`Hãy nhập số lượng cho ${ingredients.find(i => i.id === Number(select.value)).name}`);
                     items.push({ ingredientId: Number(select.value), quantity });
                 }
                 if (!items.length) throw new Error('Hãy chọn ít nhất một nguyên liệu và nhập số lượng');
@@ -260,8 +267,24 @@ class StoragePage extends ShopPage {
                 row.querySelector('span[data-unit]').textContent = row.querySelector('[data-ingredient]').selectedOptions[0]?.dataset.unit ?? '';
             });
             add.disabled = lines.children.length >= ingredients.length;
+            lines.querySelectorAll('[data-line]').forEach(showStock);
+        };
+        const showStock = row => {
+            const info = row.querySelector('[data-stock]');
+            const item = ingredients.find(i => i.id === Number(row.querySelector('[data-ingredient]').value));
+            if (!item) return info.innerHTML = '';
+            const quantity = Number(row.querySelector('[data-quantity]').value);
+            const sign = element.querySelector('[name="type"]').value === 'IMPORT' ? 1 : -1;
+            const after = Number(item.currentStock) + sign * quantity;
+            const unit = esc(item.unit);
+            info.innerHTML = `${badge(...stockState(item.currentStock, item.minStock))} Tồn <b>${num(item.currentStock)}</b> ${unit} · Tối thiểu ${num(item.minStock)} ${unit}`
+                + (!(quantity > 0) ? '' : after < 0 ? ` · <b class="text-app-on-danger">Vượt tồn kho ${num(-after)} ${unit}</b>` : ` · Sau phiếu <b>${num(after)}</b> ${unit}`);
         };
         lines.addEventListener('change', refresh);
+        lines.addEventListener('input', e => {
+            if (e.target.matches('[data-quantity]')) showStock(e.target.closest('[data-line]'));
+        });
+        element.querySelector('[name="type"]').addEventListener('change', refresh);
         add.addEventListener('click', () => {
             lines.insertAdjacentHTML('beforeend', line());
             refresh();
@@ -306,7 +329,7 @@ class StoragePage extends ShopPage {
                     ${doc.status === 'CANCELLED' ? `<p class="text-app-danger!"><b>Lý do từ chối:</b> ${esc(doc.rejectReason || 'Không có lý do')}</p>` : ''}
                     ${pending ? `
                         <label class="flex flex-col gap-1 text-sm font-semibold">Phản hồi của người duyệt phiếu
-                            <textarea data-reason rows="3" class="resize-none rounded-xl border border-primary-200 p-3 font-normal" placeholder="Nhập lý do từ chối (bắt buộc khi từ chối)…"></textarea>
+                            <textarea data-reason rows="3" class="resize-none rounded-xl border border-app-control p-3 font-normal" placeholder="Nhập lý do từ chối (bắt buộc khi từ chối)…"></textarea>
                         </label>
                         <p data-part="error" role="alert" class="text-app-danger! empty:hidden"></p>
                         <div class="flex flex-wrap justify-end gap-2">${button('Từ chối duyệt', 'reject', { tone: 'danger' })}${button('Phê duyệt phiếu', 'approve', { tone: 'primary' })}</div>` : ''}

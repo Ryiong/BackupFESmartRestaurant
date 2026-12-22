@@ -104,7 +104,7 @@ let refreshing = null;
 export function refresh() {
     const refreshToken = session.refreshToken;
     if (!refreshToken) {
-        return Promise.reject(new ApiError('Bạn chưa đăng nhập', '401'));
+        return Promise.reject(new ApiError('Bạn chưa đăng nhập', 401));
     }
     refreshing ??= request('POST', '/auth/refresh-token', {
         query: {refreshToken}
@@ -120,6 +120,11 @@ export function refresh() {
     return refreshing;
 }
 
+function expire() {
+    session.clear();
+    dispatchEvent(new CustomEvent('session-expired'));
+}
+
 export async function authorized(method, path, options = {}) {
     try {
         return await request(method, path, {
@@ -127,18 +132,32 @@ export async function authorized(method, path, options = {}) {
         });
     }
     catch (error) {
-        if (error.status !== 401 && error.status !== 403 ) {
+        if (error.status !== 401 && error.status !== 403) {
             throw error;
         }
+        if (error.status === 403 && !session.refreshToken) {
+            throw error;
+        }
+        let token;
         try {
-            const token = await refresh();
+            token = await refresh();
+        }
+        catch (refreshError) {
+            const { status } = refreshError;
+            if (status >= 400 && status < 500 && status !== 429) {
+                expire();
+                throw new ApiError('Phiên đăng nhập đã hết hạn', 401);
+            }
+            throw refreshError;
+        }
+        try {
             return await request(method, path, {
                 ...options, token
             });
         }
         catch (retryError) {
-            if (retryError.status == 401) {
-                session.clear();
+            if (retryError.status === 401) {
+                expire();
             }
             throw retryError;
         }

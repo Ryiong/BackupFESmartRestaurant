@@ -281,8 +281,8 @@ class StaffPage extends ShopPage {
     }
 
     assign() {
-        const { employments, shifts } = this.data;
-        this.form({
+        const { employments, shifts, items } = this.data;
+        const element = this.form({
             title: `Phân ca ngày ${new Date(`${this.date}T00:00`).toLocaleDateString('vi-VN')}`,
             fields: [{ name: 'shiftId', label: 'Ca', type: 'select', options: shifts.map(s => [s.id, shiftText(s)]) }],
             body: `<p>Nhân viên</p>${switches(employments.map(e => [e.id, e.user?.name]))}`,
@@ -296,6 +296,24 @@ class StaffPage extends ShopPage {
                 });
             },
         });
+        const select = element.querySelector('[name="shiftId"]');
+        const sync = () => element.querySelectorAll('[data-pick]').forEach(input => {
+            const mine = items.filter(w => w.employment?.id === Number(input.dataset.pick));
+            const assigned = mine.some(w => w.shift?.id === Number(select.value));
+
+            if (!input.disabled) input.dataset.wanted = input.checked ? '1' : '';
+            input.disabled = assigned;
+            input.checked = assigned || input.dataset.wanted === '1';
+            const label = input.closest('label');
+            label.querySelector('small')?.remove();
+            if (!mine.length) return;
+            const note = document.createElement('small');
+            note.className = 'ml-auto text-primary-on-tint';
+            note.textContent = assigned ? 'Đã phân ca này' : `Đang có: ${mine.map(w => w.shift?.name).join(', ')}`;
+            input.before(note);
+        });
+        select.addEventListener('change', sync);
+        sync();
     }
 
     changeShift(schedule) {

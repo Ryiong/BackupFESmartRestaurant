@@ -30,6 +30,7 @@ let shops = [];
 let selected = null;
 
 const toLogin = () => location.replace(LOGIN_URL);
+addEventListener('session-expired', toLogin);
 
 function readShopId() {
     try { return Number(localStorage.getItem(SHOP_KEY)); } catch { return null; }

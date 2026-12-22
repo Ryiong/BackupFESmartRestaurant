@@ -119,12 +119,12 @@ class MenuPicker extends BaseComponent {
                     <p class="font-semibold!">${esc(p.name)}</p>
                     ${p.description ? `<p class="line-clamp-2 text-xs! text-primary-on-tint!">${esc(p.description)}</p>` : ''}
                     <p class="mt-auto"><b>${money(p.price)}</b></p>
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex select-none items-center justify-between gap-2">
                         <button type="button" data-step="-1" aria-label="Giảm ${esc(p.name)}" ${quantity ? '' : 'disabled'} class="${STEP} disabled:opacity-40 disabled:pointer-events-none">−</button>
                         <output aria-label="Số lượng ${esc(p.name)}" class="text-lg font-bold">${quantity}</output>
                         <button type="button" data-step="1" aria-label="Tăng ${esc(p.name)}" class="${STEP} bg-primary-surface2 text-primary-accent">+</button>
                     </div>
-                    <input type="text" data-note value="${esc(note)}" placeholder="Ghi chú" aria-label="Ghi chú ${esc(p.name)}" ${quantity ? '' : 'hidden'}>
+                    <input type="text" data-note value="${esc(note)}" placeholder="Ghi chú" aria-label="Ghi chú ${esc(p.name)}" ${quantity ? '' : 'disabled'}>
                 </div>
             </article>`;
     }
@@ -136,11 +136,10 @@ class MenuPicker extends BaseComponent {
         if (item.quantity) this.cart.set(id, item);
         else this.cart.delete(id);
 
-        // chỉ sửa đúng thẻ vừa bấm để không tải lại ảnh và không mất vị trí cuộn
         card.querySelector('output').value = item.quantity;
         card.querySelector('[data-step="-1"]').disabled = !item.quantity;
         const note = card.querySelector('[data-note]');
-        note.hidden = !item.quantity;
+        note.disabled = !item.quantity;
         if (!item.quantity) note.value = item.note = '';
         card.classList.toggle('border-primary-surface2', item.quantity > 0);
         card.classList.toggle('border-primary-tint', !item.quantity);

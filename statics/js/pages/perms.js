@@ -13,4 +13,4 @@ export function permissionLabel(name) {
 
 export const switches = (items, selected = []) => `<fieldset class="flex max-h-[35dvh] flex-col gap-2 overflow-y-auto">${items.map(([id, text]) => `
     <label class="flex items-center justify-between gap-3 text-sm">${esc(text)}<input type="checkbox" data-pick="${id}" ${selected.includes(id) ? 'checked' : ''}></label>`).join('')}</fieldset>`;
-export const picked = form => [...form.querySelectorAll('[data-pick]:checked')].map(input => Number(input.dataset.pick));
+export const picked = form => [...form.querySelectorAll('[data-pick]:checked:not(:disabled)')].map(input => Number(input.dataset.pick));
