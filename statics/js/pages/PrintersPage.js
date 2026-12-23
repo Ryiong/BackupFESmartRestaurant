@@ -49,7 +49,6 @@ function printerPicker(onPick) {
     load();
 }
 
-// BE chưa có API liệt kê máy chủ và máy in, danh sách được lưu tại trình duyệt
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* bỏ qua */ } };
 
@@ -63,18 +62,25 @@ class PrintersPage extends ShopPage {
             test: id => this.test(id),
             removePrinter: id => confirmModal('Xoá máy in', 'Máy in sẽ bị xoá khỏi cửa hàng.', async () => {
                 await authorized('DELETE', `/printer/${id}`);
-                this.save(this.data.printers.filter(p => p.id !== id));
-                this.draw(this.data);
+                this.reload();
             }, 'Xoá'),
         });
     }
 
     get hostKey() { return `sr:host:${this.shop.id}`; }
-    get printerKey() { return `sr:printers:${this.shop.id}`; }
-    save(printers) { write(this.printerKey, printers); this.data.printers = printers; }
 
-    fetch() {
-        return Promise.resolve({ host: read(this.hostKey, null), printers: read(this.printerKey, []) });
+    async fetch() {
+        const shopId = this.shop.id;
+        const [server, printers] = await Promise.all([
+            authorized('GET', `/host-device/${shopId}`).catch(error => {
+                if (error.status === 404) return null; // chưa đăng ký máy chủ
+                if (error.status === 403) return undefined; // không có quyền xem máy chủ
+                throw error;
+            }),
+            authorized('GET', `/printer/${shopId}`),
+        ]);
+        const host = server === undefined ? read(this.hostKey, null) : server;
+        return { host, printers: (printers ?? []).map(p => ({ ...p, areaId: p.printerArea?.id })) };
     }
 
     draw({ host, printers }) {
@@ -104,7 +110,6 @@ class PrintersPage extends ShopPage {
             submit: async ({ name }) => {
                 const created = await authorized('POST', `/host-device/${this.shop.id}/register`, { body: { name } });
                 write(this.hostKey, created);
-                write(this.printerKey, []);
             },
         });
     }
@@ -151,9 +156,8 @@ class PrintersPage extends ShopPage {
                     if (!ipAddress) throw new Error('Hãy nhập địa chỉ IP');
                     Object.assign(body, { ipAddress, port: Number(port) });
                 }
-                const created = await authorized('POST', `/printer/${this.shop.id}`, { body });
-                this.save([...this.data.printers, { ...created, areaId: body.printerAreaId }]);
-                this.draw(this.data);
+                await authorized('POST', `/printer/${this.shop.id}`, { body });
+                this.reload();
             },
         });
         const form = element.querySelector('form');
