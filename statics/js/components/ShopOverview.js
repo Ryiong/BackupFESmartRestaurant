@@ -1,11 +1,18 @@
 import { BaseComponent } from './BaseComponent.js';
-import { DashboardServices } from '../services/DashboardServices.js';
+import { DashboardServices, isoDate } from '../services/DashboardServices.js';
 import { fillIcons, loadIcon } from '../utils/icon.js';
 import { escapeHTML } from '../utils/format.js';
 import { staleOrders } from '../services/StaleOrders.js';
 import { staleNotice } from '../pages/staleNotice.js';
 
 const TABLE_REFRESH = 600000;
+const MAX_DAYS = 31;
+
+const daysAgo = count => {
+    const date = new Date();
+    date.setDate(date.getDate() - count);
+    return isoDate(date);
+};
 
 const money = value => `${value.toLocaleString('vi-VN')} đ`;
 const number = value => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
@@ -43,8 +50,12 @@ class ShopOverview extends BaseComponent {
         <div class="grid items-start gap-5 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <section class="min-w-0">
                 <h2 class="uppercase">Doanh thu</h2>
-                <p>Doanh thu từ các đơn hàng đã thanh toán trong 14 ngày gần nhất</p>
-                <div data-part="chart" class="mt-4 flex h-56 items-end gap-1 @xl:gap-2"></div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="flex items-center gap-2 whitespace-nowrap">Từ <input type="date" data-range="from"></label>
+                    <label class="flex items-center gap-2 whitespace-nowrap">Đến <input type="date" data-range="to"></label>
+                </div>
+                <p data-part="chart-note" class="mt-2" aria-live="polite"></p>
+                <div data-part="chart" class="mt-4 flex h-56 items-end gap-1 overflow-x-auto @xl:gap-2"></div>
                 <p class="mt-2">Giá trị tính theo đơn đã thanh toán</p>
             </section>
             <div class="flex min-w-0 flex-col gap-3">
@@ -62,6 +73,29 @@ class ShopOverview extends BaseComponent {
             </div>
         </div>`;
         fillIcons(this);
+        const { from, to } = this.range();
+        from.value = daysAgo(13);
+        to.value = daysAgo(0);
+        from.max = to.max = daysAgo(0);
+        this.addEventListener('change', e => {
+            const changed = e.target.dataset.range;
+            if (!changed) return;
+            // giữ khoảng hợp lệ: ô vừa đổi được ưu tiên, ô còn lại tự chỉnh theo
+            if (!e.target.value) e.target.value = changed === 'from' ? to.value : from.value;
+            const shift = (value, count) => {
+                const date = new Date(`${value}T00:00`);
+                date.setDate(date.getDate() + count);
+                return isoDate(date);
+            };
+            if (changed === 'from') {
+                if (to.value < from.value) to.value = from.value;
+                if (to.value > shift(from.value, MAX_DAYS - 1)) to.value = shift(from.value, MAX_DAYS - 1);
+            } else {
+                if (from.value > to.value) from.value = to.value;
+                if (from.value < shift(to.value, 1 - MAX_DAYS)) from.value = shift(to.value, 1 - MAX_DAYS);
+            }
+            this.loadChart();
+        });
         this.addEventListener('click', e => {
             const target = e.target.closest('[data-act="stale"]');
             if (!target) return;
@@ -80,7 +114,35 @@ class ShopOverview extends BaseComponent {
         element.querySelector('[data-note]').textContent = note;
     }
 
+    range() {
+        return {
+            from: this.querySelector('[data-range="from"]'),
+            to: this.querySelector('[data-range="to"]'),
+        };
+    }
+
+    async loadChart() {
+        const request = this.chartRequest = (this.chartRequest ?? 0) + 1;
+        const { from, to } = this.range();
+        const chart = this.part('chart');
+        const note = this.part('chart-note');
+        chart.innerHTML = '';
+        note.textContent = 'Đang tải...';
+        try {
+            const days = await DashboardServices.revenueByDay(this.shopId, from.value, to.value);
+            if (request !== this.chartRequest) return;
+            this.showChart(days);
+            const total = days.reduce((sum, d) => sum + d.value, 0);
+            note.textContent = `${days.length} ngày · Tổng ${money(total)} (chọn tối đa ${MAX_DAYS} ngày)`;
+        } catch (error) {
+            console.error(error);
+            if (request !== this.chartRequest) return;
+            note.textContent = error.message;
+        }
+    }
+
     async load(shopId) {
+        this.shopId = shopId;
         const request = this.request = (this.request ?? 0) + 1;
         this.reset();
         const run = async (task, show, fail) => {
@@ -105,8 +167,7 @@ class ShopOverview extends BaseComponent {
             }),
             run(DashboardServices.products(shopId), ({ count, categories }) =>
                 this.card('products', count, `${categories} danh mục thực đơn`), failCard('products')),
-            run(DashboardServices.revenueByDay(shopId), days => this.showChart(days),
-                message => this.part('chart').innerHTML = `<p>${escapeHTML(message)}</p>`),
+            this.loadChart(),
             run(DashboardServices.lowStock(shopId), items => this.showStock(items), message => {
                 this.part('stock-count').textContent = '—';
                 this.part('stock').innerHTML = row(message, '');
@@ -190,12 +251,13 @@ class ShopOverview extends BaseComponent {
 
     showChart(days) {
         const max = Math.max(...days.map(d => d.value), 1);
-        const top = Math.max(...days.slice(0, -1).map(d => d.value));
-        this.part('chart').innerHTML = days.map(({ date, value }, i) => {
-            const color = i === days.length - 1 ? 'sr-bar-today bg-primary-accent'
-                : value > 0 && value === top ? 'bg-primary-surface2' : 'bg-app-white';
+        const today = daysAgo(0);
+        const top = Math.max(...days.filter(d => isoDate(d.date) !== today).map(d => d.value));
+        this.part('chart').innerHTML = days.map(({ date, value }) => {
+            const color = isoDate(date) === today ? 'sr-bar-today bg-primary-accent'
+                : value > 0 && value === top ? 'bg-primary-surface2' : 'bg-primary-surface2/50';
             const label = `${date.toLocaleDateString('vi-VN')}: ${money(value)}`;
-            return `<div class="flex h-full min-w-0 flex-1 flex-col justify-end gap-1 text-center" title="${label}">
+            return `<div class="flex h-full min-w-4 flex-1 flex-col justify-end gap-1 text-center" title="${label}">
                 <div role="img" aria-label="${label}" class="${color} rounded-t-lg" style="height:${value ? Math.max(3, value / max * 90) : 1}%"></div>
                 <span class="text-[0.65rem]! @xl:text-xs!">${String(date.getDate()).padStart(2, '0')}</span>
             </div>`;

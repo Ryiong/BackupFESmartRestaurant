@@ -30,10 +30,13 @@ export const DashboardServices = {
             'DAILY_SALES_REVENUE', 'DAILY_ORDER_STATISTICS', 'DAILY_ATTENDANCE_STATISTICS', 'DAILY_SELLING_PRODUCTS_RANKING',
         ], isoDate(new Date()));
     },
-    revenueByDay(shopId, days = 14) {
+    // BE chỉ trả doanh thu từng ngày một nên mỗi ngày là một request
+    revenueByDay(shopId, from, to) {
+        const start = new Date(`${from}T00:00`);
+        const days = Math.round((new Date(`${to}T00:00`) - start) / 86400000) + 1;
         return Promise.all(Array.from({ length: days }, async (_, i) => {
-            const date = new Date();
-            date.setDate(date.getDate() - (days - 1 - i));
+            const date = new Date(start);
+            date.setDate(date.getDate() + i);
             const data = await report(shopId, ['DAILY_SALES_REVENUE'], isoDate(date));
             return { date, value: revenueOf(data.DAILY_SALES_REVENUE) };
         }));
