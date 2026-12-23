@@ -19,6 +19,10 @@ class OrdersPage extends ShopPage {
             view: id => this.view(this.data.find(o => o.id === id)),
             stale: day => { this.date = day; this.status = 'ALL'; this.reload(); },
         });
+        addEventListener('shop-changed', () => {
+            // trang đang ẩn thì thôi, mở lại trang là tải mới
+            if (this.shop && this.checkVisibility() && !document.querySelector('dialog[open]')) this.reload();
+        });
         this.addEventListener('change', e => {
             if (e.target.name === 'date' && e.target.value) {
                 this.date = e.target.value;

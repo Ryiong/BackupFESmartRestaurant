@@ -141,6 +141,22 @@ class ShopOverview extends BaseComponent {
         }
     }
 
+    // có người gọi món, thanh toán... khi đang mở Tổng quan thì cập nhật tại chỗ
+    async update(payment) {
+        const shopId = this.shopId;
+        if (!shopId || !this.checkVisibility()) return;
+        const request = this.request;
+        this.watchTables(shopId, request);
+        this.watchStale(shopId, request);
+        if (payment) this.loadChart();
+        try {
+            const data = await DashboardServices.today(shopId);
+            if (request === this.request) this.showToday(data);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
     async load(shopId) {
         this.shopId = shopId;
         const request = this.request = (this.request ?? 0) + 1;

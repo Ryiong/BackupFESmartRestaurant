@@ -1,10 +1,12 @@
 import { Areas, Tables, Orders } from '../services/ResourceServices.js';
 import { authorized } from '../services/HttpClient.js';
+import { Realtime } from '../services/Realtime.js';
 import { ShopPage, badge, button, chips, empty, modal, money, confirmModal, esc } from './ui.js';
 import { addDishes, activeItems, compactItems, hhmm, itemTable, orderTotal } from './orderView.js';
 import { PRINT_RULES } from './PrintersPage.js';
 import { customerOrderUrl, qrDialog } from './qrDialog.js';
 
+// chỉ hỏi lại định kỳ khi mất kết nối WebSocket
 const REFRESH = 5000;
 // từ độ rộng này chi tiết bàn hiện thành khung bên cạnh sơ đồ, nhỏ hơn thì là popup
 const isWide = () => matchMedia('(min-width: 1200px)').matches;
@@ -32,6 +34,7 @@ class TablesPage extends ShopPage {
             table: id => this.openTable(this.find(id)),
             closePanel: () => { this.selected = null; this.draw(this.data); },
         });
+        addEventListener('shop-changed', () => this.refresh());
     }
 
     reset() {
@@ -48,8 +51,15 @@ class TablesPage extends ShopPage {
         await super.load(shop);
         clearInterval(this.timer);
         this.timer = setInterval(() => {
-            if (!document.hidden && this.checkVisibility() && !document.querySelector('dialog[open]')) this.reload();
+            if (!Realtime.connected || this.stale) this.refresh();
         }, REFRESH);
+    }
+
+    // đang ẩn hoặc đang mở popup thì đánh dấu lại để tải sau
+    refresh() {
+        if (!this.shop) return;
+        this.stale = document.hidden || !this.checkVisibility() || Boolean(document.querySelector('dialog[open]'));
+        if (!this.stale) this.reload();
     }
 
     async fetch() {

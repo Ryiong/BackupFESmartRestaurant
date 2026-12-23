@@ -1,4 +1,5 @@
 import { BASE_URL } from '../config.js';
+import { RequestCache } from './RequestCache.js';
 
 const ACCESS = 'sr:accessToken';
 const REFRESH = 'sr:refreshToken';
@@ -125,7 +126,11 @@ function expire() {
     dispatchEvent(new CustomEvent('session-expired'));
 }
 
-export async function authorized(method, path, options = {}) {
+export function authorized(method, path, options = {}) {
+    return RequestCache.run(method, path, options, () => send(method, path, options));
+}
+
+async function send(method, path, options) {
     try {
         return await request(method, path, {
             ...options, token: session.accessToken
