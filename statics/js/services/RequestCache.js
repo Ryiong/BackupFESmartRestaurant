@@ -1,70 +1,96 @@
 /**
  * Giảm số request:
  *  - các request đọc giống hệt nhau đang chạy thì dùng chung một request
- *  - dữ liệu được backend báo thay đổi (bàn, đơn, doanh thu) thì giữ lại tới khi có sự kiện, chỉ khi WebSocket đang nối
- *  - thực đơn, nguyên liệu không có sự kiện nên chỉ giữ 1 phút
- * Mọi thao tác ghi của chính trình duyệt này đều xoá dữ liệu đã giữ.
+ *  - dữ liệu của quán được giữ tới khi backend báo nhóm đó thay đổi, chỉ khi WebSocket đang nối
+ *  - doanh thu ngày đã qua không đổi nữa, thanh toán chỉ làm mới doanh thu hôm nay
+ * Thao tác ghi của chính trình duyệt này cũng xoá dữ liệu đã giữ.
  */
 const LIVE_AGE = 5 * 60000; // phòng khi kết nối chết mà chưa phát hiện
-const SHORT_AGE = 60000;
+const PAST_AGE = 60 * 60000;
+
+// nhóm thay đổi: orders (bàn, đơn), staff (nhân viên, ca, chấm công), stock (thực đơn, kho), today (doanh thu hôm nay)
+const GROUPS = [
+    [/^\/(area\/shop|tables\/area|order)\//, ['orders']],
+    [/^\/(employment|shift|work-schedule|role)\//, ['staff']],
+    [/^\/(category|product|ingredient|recipe-ingredients|inventory-document)\//, ['stock']],
+];
+const REPORTS = {
+    DAILY_SALES_REVENUE: ['today'],
+    LOW_STOCK_INGREDIENTS: ['stock'],
+};
 
 const saved = new Map();
 const pending = new Map();
-const version = { data: 0, revenue: 0 };
+const version = { orders: 0, staff: 0, stock: 0, today: 0 };
 let live = false;
 
+const today = () => {
+    const d = new Date();
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+};
+
+// trả null nếu là thao tác ghi
 function policy(method, path, body) {
     if (path.startsWith('/dashboard/')) {
-        const revenueOnly = body?.types?.join() === 'DAILY_SALES_REVENUE';
-        return { read: true, group: revenueOnly ? 'revenue' : 'data', age: revenueOnly ? LIVE_AGE : 0, needsLive: true };
+        const types = body?.types ?? [];
+        if (types.join() === 'DAILY_SALES_REVENUE' && body.fromDate < today()) {
+            return { groups: [], age: PAST_AGE, needsLive: false };
+        }
+        return { groups: REPORTS[types.join()] ?? ['orders', 'staff', 'stock'], age: LIVE_AGE, needsLive: true };
     }
-    if (method !== 'GET') return { read: false };
-    if (/^\/(area\/shop|tables\/area|order)\//.test(path)) return { read: true, group: 'data', age: LIVE_AGE, needsLive: true };
-    if (/^\/(category|product|ingredient)\//.test(path)) return { read: true, group: 'data', age: SHORT_AGE };
-    return { read: true, group: 'data', age: 0 };
+    // POST nhưng chỉ tính lương, không ghi gì
+    const salary = method === 'POST' && path.endsWith('/salaray');
+    if (method !== 'GET' && !salary) return null;
+    const groups = GROUPS.find(([pattern]) => pattern.test(path))?.[1];
+    return groups ? { groups, age: LIVE_AGE, needsLive: true } : { groups: [], age: 0 };
 }
 
 export const RequestCache = {
-    // revenue: chỉ true khi có thanh toán hoặc không chắc đã đổi gì
-    invalidate({ revenue = false } = {}) {
-        for (const group of revenue ? ['data', 'revenue'] : ['data']) {
-            version[group]++;
-            for (const map of [saved, pending]) {
-                for (const [key, entry] of map) if (entry.group === group) map.delete(key);
-            }
+    invalidate(groups) {
+        for (const group of groups) version[group]++;
+        for (const map of [saved, pending]) {
+            for (const [key, entry] of map) if (entry.groups.some(g => groups.includes(g))) map.delete(key);
         }
+    },
+
+    clear() {
+        for (const group in version) version[group]++;
+        saved.clear();
+        pending.clear();
     },
 
     set live(value) {
         if (live === value) return;
         live = value;
-        this.invalidate({ revenue: true });
+        // mất kết nối thì không còn biết dữ liệu nào đã đổi
+        if (!value) this.clear();
     },
 
     async run(method, path, { body, query } = {}, send) {
         const rule = policy(method, path, body);
-        if (!rule.read) {
-            const revenue = path.includes('/payment/');
-            this.invalidate({ revenue });
+        if (!rule) {
+            const groups = ['orders', 'staff', 'stock', ...(path.includes('/payment/') ? ['today'] : [])];
+            this.invalidate(groups);
             try {
                 return await send();
             } finally {
-                this.invalidate({ revenue });
+                this.invalidate(groups);
             }
         }
         const key = JSON.stringify([method, path, query, body]);
         const hit = saved.get(key);
-        if (hit && Date.now() < hit.until) return structuredClone(hit.value);
+        if (hit && (live || !rule.needsLive) && Date.now() < hit.until) return structuredClone(hit.value);
 
         let entry = pending.get(key);
         if (!entry) {
-            const started = version[rule.group];
+            const versions = () => rule.groups.map(g => version[g]).join();
+            const started = versions();
             const keep = rule.age > 0 && (live || !rule.needsLive);
-            entry = { group: rule.group };
+            entry = { groups: rule.groups };
             entry.promise = send().then(value => {
                 // có thay đổi trong lúc đang tải thì không giữ lại
-                if (keep && started === version[rule.group]) {
-                    saved.set(key, { group: rule.group, value, until: Date.now() + rule.age });
+                if (keep && started === versions()) {
+                    saved.set(key, { groups: rule.groups, value, until: Date.now() + rule.age });
                 }
                 return value;
             }).finally(() => {

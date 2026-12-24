@@ -11,16 +11,24 @@ import { RequestCache } from './RequestCache.js';
 const URL = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
 
 let client = null;
+// loại sự kiện -> nhóm dữ liệu đã giữ phải tải lại
+const STALE = {
+    ORDERS: ['orders'],
+    PAYMENT: ['orders', 'stock', 'today'],
+    STAFF: ['staff'],
+    STOCK: ['stock'],
+};
+
 let shopId = null;
 let timer = null;
 let payment = false;
 let ready = Promise.resolve();
 
 // nhiều sự kiện dồn dập chỉ tải lại một lần
-function changed(paid) {
+function changed(paid, groups = []) {
     payment ||= paid;
     // xoá dữ liệu cũ ngay, không đợi hết thời gian gom
-    RequestCache.invalidate({ revenue: paid });
+    RequestCache.invalidate(groups);
     clearTimeout(timer);
     timer = setTimeout(() => {
         dispatchEvent(new CustomEvent('shop-changed', { detail: { payment } }));
@@ -57,7 +65,7 @@ export const Realtime = {
                 own.subscribe(`/shop/${id}`, frame => {
                     const event = JSON.parse(frame.body);
                     if (event.type === 'PRINT_FAILED') dispatchEvent(new CustomEvent('print-failed', { detail: event }));
-                    else changed(event.type === 'PAYMENT');
+                    else changed(event.type === 'PAYMENT', STALE[event.type] ?? []);
                 });
                 RequestCache.live = true;
                 // bù những thay đổi trong lúc mất kết nối; nối ngay lần đầu thì dữ liệu vừa tải xong, không cần
