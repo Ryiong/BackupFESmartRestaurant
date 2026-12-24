@@ -92,7 +92,7 @@ class LocationPicker extends BaseComponent {
 
     place(latlng) {
         if (!this.marker) {
-            this.circle = L.circle(latlng, { radius: 0, color: '#F4B641', weight: 2, fillOpacity: 0.2, interactive: false }).addTo(this.map);
+            this.circle = L.circle(latlng, { radius: 0, color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-surface2').trim(), weight: 2, fillOpacity: 0.2, interactive: false }).addTo(this.map);
             this.marker = L.marker(latlng, { icon: PIN, draggable: true, autoPan: true, title: 'Vị trí cửa hàng' }).addTo(this.map);
             this.marker.on('drag', () => this.circle.setLatLng(this.marker.getLatLng()));
             this.marker.on('dragend', () => this.pick(this.marker.getLatLng().wrap()));

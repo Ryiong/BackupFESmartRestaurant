@@ -1,3 +1,4 @@
+import { getAppearance } from '../utils/appearance.js';
 import { BaseComponent } from './BaseComponent.js';
 import { DashboardServices, isoDate } from '../services/DashboardServices.js';
 import { fillIcons, loadIcon } from '../utils/icon.js';
@@ -74,7 +75,7 @@ class ShopOverview extends BaseComponent {
         </div>`;
         fillIcons(this);
         const { from, to } = this.range();
-        from.value = daysAgo(13);
+        from.value = daysAgo(Number(getAppearance().chartDays) - 1);
         to.value = daysAgo(0);
         from.max = to.max = daysAgo(0);
         this.addEventListener('change', e => {

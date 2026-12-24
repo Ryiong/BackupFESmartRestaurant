@@ -78,7 +78,7 @@ export function modal(html, { wide = false } = {}) {
     return element;
 }
 
-function control({ name, label, type = 'text', value = '', options = [], required, step, min, max, current }) {
+function control({ name, label, type = 'text', value = '', options = [], required, step, min, max, current, full }) {
     const attrs = `name="${name}" ${required ? 'required' : ''}`;
     if (type === 'switch') {
         return `<label data-field="${name}" class="flex items-center justify-between gap-3 text-sm">${esc(label)}<input type="checkbox" ${attrs} ${value ? 'checked' : ''}></label>`;
@@ -89,7 +89,7 @@ function control({ name, label, type = 'text', value = '', options = [], require
             ? `<textarea ${attrs} rows="3" maxlength="500">${esc(value ?? '')}</textarea>`
             : `<input ${attrs} type="${type}" value="${type === 'file' ? '' : esc(value ?? '')}" ${type === 'file' ? 'accept="image/*"' : ''} ${step ? `step="${step}"` : ''} ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''}>`
                 + (type === 'file' ? `<img data-preview alt="Ảnh xem trước" ${current ? `src="${esc(current)}" data-current="${esc(current)}"` : 'hidden'} class="aspect-4/3 w-full max-w-60 rounded-xl border border-app-control bg-primary-tint object-cover">` : '');
-    return `<label data-field="${name}" class="flex flex-col gap-1 text-sm ${type === 'textarea' ? 'col-span-full' : ''}">${esc(label)}${required ? ' *' : ''}${field}</label>`;
+    return `<label data-field="${name}" class="flex flex-col gap-1 text-sm ${type === 'textarea' || full ? 'col-span-full' : ''}">${esc(label)}${required ? ' *' : ''}${field}</label>`;
 }
 
 export function formModal({ title, fields = [], body = '', ok = 'Lưu', wide, submit }) {

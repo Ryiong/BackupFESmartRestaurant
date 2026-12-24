@@ -5,6 +5,7 @@ import { AuthServices } from '../services/AuthServices.js';
 import { LOGIN_URL, SHOP_URL } from '../config.js';
 import { escapeHTML } from '../utils/format.js';
 import { fillIcons } from '../utils/icon.js';
+import { getAppearance } from '../utils/appearance.js';
 
 const MENU = [
     {
@@ -155,7 +156,8 @@ class AppNavigation extends BaseComponent {
                 this.wanted = sessionStorage.getItem(this.pageKey);
             }
             catch { }
-            this.wanted ||= this.getAttribute('active');
+            // mở tab mới thì vào trang đã chọn trong Cài đặt chung, tải lại trang thì giữ nguyên chỗ đang xem
+            this.wanted ||= this.getAttribute('variant') === 'admin' ? this.getAttribute('active') : getAppearance().startPage;
             this.show(this.wanted);
         } else {
             this.highlight(this.getAttribute('active'));

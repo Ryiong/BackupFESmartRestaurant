@@ -1,6 +1,8 @@
 import { authorized } from '../services/HttpClient.js';
 import { button, modal, esc } from './ui.js';
 import { PRINT_RULES } from './PrintersPage.js';
+import { beep } from '../utils/device.js';
+import { getAppearance } from '../utils/appearance.js';
 
 let element = null;
 let failures = [];
@@ -9,6 +11,7 @@ let failures = [];
 export function printFailed(shopId, failure) {
     const same = f => f.orderId === failure.orderId && f.printRuleId === failure.printRuleId;
     failures = [...failures.filter(f => !same(f)), failure];
+    if (getAppearance().sound) beep();
     draw(shopId);
 }
 

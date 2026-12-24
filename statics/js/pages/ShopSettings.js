@@ -2,7 +2,7 @@ import { Areas, Tables, Categories, all } from '../services/ResourceServices.js'
 import { authorized } from '../services/HttpClient.js';
 import { ShopPage, badge, button, chips, section, table, esc } from './ui.js';
 import '../components/LocationPicker.js';
-import { permissionLabel, switches, picked } from './perms.js';
+import { permissionPicker, picked } from './perms.js';
 
 const TABS = [{ id: 'info', text: 'Thông tin' }, { id: 'roles', text: 'Vai trò' }, { id: 'areas', text: 'Khu vực bàn' }, { id: 'categories', text: 'Danh mục món' }];
 
@@ -130,8 +130,9 @@ class ShopSettings extends ShopPage {
             const permissions = Array.isArray(data) ? data : data?.content ?? [];
             this.form({
                 title: role.id ? 'Sửa vai trò' : 'Thêm vai trò',
-                fields: [{ name: 'name', label: 'Tên vai trò', value: role.name, required: true }],
-                body: `<p>Quyền</p>${switches(permissions.map(p => [p.id, permissionLabel(p.name)]), (role.permissions ?? []).map(p => p.id))}`,
+                fields: [{ name: 'name', label: 'Tên vai trò', value: role.name, required: true, full: true }],
+                body: permissionPicker(permissions, (role.permissions ?? []).map(p => p.id)),
+                wide: 'xl',
                 submit: ({ name }, form) => authorized(role.id ? 'PUT' : 'POST', `/role/${role.id ?? this.shop.id}`,
                     { body: { name, permissionIds: picked(form) } }),
             });

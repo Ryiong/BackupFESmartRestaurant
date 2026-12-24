@@ -439,9 +439,10 @@
     --color-app-cancel: #3A332D;
 
     body { color: var(--color-app-black); }
-    .bg-app-white, .bg-app-white\/85, input, select, textarea { background-color: #231D18; }
-    .text-primary-surface, .text-primary-accent:not(.bg-primary-surface2, .btn-create) { color: #F3DFC8; }
-    .bg-primary-control { background-color: #4A3B22; color: #F6E7C4; }
+    .bg-app-white, .bg-app-white\/85, input, select, textarea { background-color: var(--theme-card, #231D18); }
+    input, select, textarea { color: var(--color-app-black); }
+    .text-primary-surface, .text-primary-accent:not(.bg-primary-surface2, .btn-create) { color: var(--theme-heading, #F3DFC8); }
+    .bg-primary-control { background-color: var(--theme-chip, #4A3B22); color: var(--theme-chip-text, #F6E7C4); }
     ::backdrop { background-color: rgb(0 0 0 / .6) !important; }
     /* giữ nguyên màu file SVG, chỉ lót nền sáng phía sau */
     status-panel img { background-color: #F2ECE4; border-radius: 2rem; padding: 1rem; }
