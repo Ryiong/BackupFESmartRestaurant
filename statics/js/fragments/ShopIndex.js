@@ -83,7 +83,28 @@ function selectShop(id) {
     }
 }
 
+// trang -> quyền mà nhân viên cần có; 'shop-settings' chỉ dành cho chủ quán
+const PAGE_PERMS = {
+    overview: 'PERM_DASHBOARD_OVERVIEW', tables: 'PERM_TABLE_VIEW', orders: 'PERM_ORDER_VIEW', menu: 'PERM_CATEGORY_VIEW',
+    storage: 'PERM_INGREDIENT_VIEW', staff: 'PERM_EMPLOYMENT_VIEW', printers: 'PERM_PRINTER_VIEW',
+};
+
+function staffPages(user) {
+    const granted = new Set((user.roleResponses ?? []).flatMap(role => role.permissions ?? []).map(p => p.name));
+    return ['settings', ...Object.keys(PAGE_PERMS).filter(id => granted.has(PAGE_PERMS[id]))];
+}
+
+async function loadStaffShop() {
+    try {
+        return [await ShopServices.getOfStaff()];
+    } catch (error) {
+        if (error.status !== 403) throw error;
+        throw new Error('Vai trò của bạn chưa có quyền xem cửa hàng. Hãy nhờ chủ quán bật quyền "Cửa hàng: Xem".');
+    }
+}
+
 function loadOverview() {
+    if (!navigation.isAllowed('overview')) return;
     document.querySelector('shop-overview').load(selected.id);
 }
 
@@ -156,13 +177,20 @@ async function start() {
         const role = user.roleResponses?.[0]?.name;
         navigation.setAttribute('user-name', user.name);
         navigation.setAttribute('user-role', ROLES[role] ?? role ?? '');
-        shops = await ShopServices.getMine();
+        if (user.type === 'STAFF') {
+            navigation.restrict(staffPages(user));
+            shops = await loadStaffShop();
+        } else {
+            shops = await ShopServices.getMine();
+        }
         selectShop(readShopId());
     } catch (error) {
         if (error.status === 401) {
             AuthServices.clearSeason();
             return toLogin();
         }
+        // thông báo lỗi nằm ở Tổng quan nên phải mở được trang này, kể cả khi không có quyền xem báo cáo
+        if (navigation.granted) navigation.restrict(['overview', 'settings']);
         panel.setAttribute('status', 'error');
         panel.setAttribute('reason', error.message);
     }

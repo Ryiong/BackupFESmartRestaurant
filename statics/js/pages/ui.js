@@ -193,9 +193,15 @@ export class ShopPage extends BaseComponent {
         } catch (error) {
             console.error(error);
             if (request !== this.request) return;
-            this.innerHTML = `<div class="flex flex-col items-center gap-3 py-10"><p class="text-center text-app-danger!">${esc(error.message)}</p>${button('Thử lại', 'retry')}</div>`;
+            const message = error.status === 403 ? 'Bạn không có quyền xem mục này.' : error.message;
+
+            this.innerHTML = `${this.tabBar()}<div class="flex flex-col items-center gap-3 py-10"><p class="text-center text-app-danger!">${esc(message)}</p>${button('Thử lại', 'retry')}</div>`;
             this.actions.retry = () => this.reload();
         }
+    }
+
+    tabBar() {
+        return '';
     }
 
     async run(task) {

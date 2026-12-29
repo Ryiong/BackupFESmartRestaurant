@@ -92,6 +92,11 @@ class ShopSwitcher extends BaseComponent {
         this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
     }
 
+    disableCreate() {
+        this.part('create').hidden = true;
+        this.part('create').style.display = 'none';
+    }
+
     setShops(shops = [], selectedId = null) {
         this.shops = shops;
         this.selectedId = selectedId;

@@ -103,11 +103,15 @@ class StoragePage extends ShopPage {
         };
     }
 
+    tabBar() {
+        return `<div>${chips(TABS, this.tab, 'tab')}</div>`;
+    }
+
     draw(data) {
         const content = data.tab === 'ingredients' ? this.ingredientsView(data)
             : data.tab === 'documents' ? this.documentsView(data)
                 : data.tab === 'prediction' ? this.predictionView(data) : this.recipesView(data);
-        this.innerHTML = `<div>${chips(TABS, data.tab, 'tab')}</div>${content}`;
+        this.innerHTML = `${this.tabBar()}${content}`;
     }
 
     ingredientsView({ items }) {

@@ -134,7 +134,8 @@ class ShopSettings extends ShopPage {
                 body: permissionPicker(permissions, (role.permissions ?? []).map(p => p.id)),
                 wide: 'xl',
                 submit: ({ name }, form) => authorized(role.id ? 'PUT' : 'POST', `/role/${role.id ?? this.shop.id}`,
-                    { body: { name, permissionIds: picked(form) } }),
+                    // nhân viên cần PERM_SHOP_VIEW để đăng nhập vào quán
+                    { body: { name, permissionIds: [...new Set([...picked(form), ...permissions.filter(p => p.name === 'PERM_SHOP_VIEW').map(p => p.id)])] } }),
             });
         });
     }

@@ -35,7 +35,7 @@ class StaffPage extends ShopPage {
             addStaff: () => this.editStaff({}),
             editStaff: id => this.editStaff(find(id)),
             attendanceQr: () => attendanceQrDialog(this.shop),
-            endStaff: id => confirmModal('Cho nghỉ việc', `${find(id).user.name} sẽ ngừng làm việc tại cửa hàng.`, async () => {
+            endStaff: id => confirmModal('Cho nghỉ việc', `${find(id).user.name} sẽ ngừng làm việc tại cửa hàng. Email này sẽ không dùng lại được để thêm nhân viên mới.`, async () => {
                 await authorized('DELETE', `/employment/${id}`);
                 this.reload();
             }, 'Cho nghỉ'),
@@ -79,7 +79,11 @@ class StaffPage extends ShopPage {
     }
 
     roles() {
-        return all(`/role/roles/${this.shop.id}`, { status: 'ACTIVE' });
+        // máy chủ chỉ cho chủ quán xem vai trò, nhân viên nhận null
+        return all(`/role/roles/${this.shop.id}`, { status: 'ACTIVE' }).catch(error => {
+            if (error.status === 403) return null;
+            throw error;
+        });
     }
 
     shifts() {
@@ -125,8 +129,12 @@ class StaffPage extends ShopPage {
         return { tab, items };
     }
 
+    tabBar() {
+        return `<div>${chips(TABS, this.tab, 'tab')}</div>`;
+    }
+
     draw(data) {
-        this.innerHTML = `<div>${chips(TABS, data.tab, 'tab')}</div>${this[`${data.tab}View`](data)}`;
+        this.innerHTML = `${this.tabBar()}${this[`${data.tab}View`](data)}`;
     }
 
     checked(w) {
@@ -154,13 +162,13 @@ class StaffPage extends ShopPage {
     }
 
     staffView({ items, roles }) {
-        return section('Nhân viên', 'Tạo tài khoản và gán vai trò cho nhân viên.', button('+ Thêm nhân viên', 'addStaff', { tone: 'primary' }))
-            + (roles.length ? '' : notice('Cửa hàng chưa có vai trò. Hãy tạo vai trò trong Cài đặt cửa hàng trước khi thêm nhân viên.', button('Tạo vai trò', 'goRoles', { tone: 'primary' })))
+        return section('Nhân viên', 'Tạo tài khoản và gán vai trò cho nhân viên.', roles ? button('+ Thêm nhân viên', 'addStaff', { tone: 'primary' }) : '')
+            + (!roles || roles.length ? '' : notice('Cửa hàng chưa có vai trò. Hãy tạo vai trò trong Cài đặt cửa hàng trước khi thêm nhân viên.', button('Tạo vai trò', 'goRoles', { tone: 'primary' })))
             + table(['Nhân viên', 'Liên hệ', 'Vai trò', 'Lương tháng', 'Trạng thái', ''], items.map(e => [
                 esc(e.user?.name), `${esc(e.user?.email)}<br>${esc(e.user?.phoneNumber)}`,
                 esc((e.user?.roleResponses ?? []).map(r => r.name).join(', ')), money(e.salary),
                 e.status === 'ACTIVE' ? badge('Đang làm', 'success') : badge('Đã nghỉ'),
-                e.status === 'ACTIVE' ? this.actionsCell(button('Sửa', 'editStaff', { id: e.id }), button('Cho nghỉ', 'endStaff', { id: e.id, tone: 'danger' })) : '',
+                e.status === 'ACTIVE' ? this.actionsCell(roles ? button('Sửa', 'editStaff', { id: e.id }) : '', button('Cho nghỉ', 'endStaff', { id: e.id, tone: 'danger' })) : '',
             ]), 'Chưa có nhân viên');
     }
 
@@ -202,8 +210,9 @@ class StaffPage extends ShopPage {
                 new Date(`${w.date}T00:00`).toLocaleDateString('vi-VN'), esc(w.employment?.user?.name), esc(w.shift?.name),
                 time(w, 'CHECK_IN'), time(w, 'CHECK_OUT'), badge(...(REVIEW[w.attendanceStatus] ?? ['Chưa chấm'])),
                 this.actionsCell(
-                    w.attendanceStatus !== 'APPROVED' ? button('Duyệt', 'approve', { id: w.id, tone: 'primary' }) : '',
-                    w.attendanceStatus !== 'REJECTED' ? button('Từ chối', 'reject', { id: w.id, tone: 'danger' }) : ''),
+
+                    w.attendanceStatus === 'PENDING' ? button('Duyệt', 'approve', { id: w.id, tone: 'primary' }) : '',
+                    w.attendanceStatus === 'PENDING' ? button('Từ chối', 'reject', { id: w.id, tone: 'danger' }) : ''),
             ]), this.pendingOnly ? 'Không có công nào đang chờ duyệt' : 'Không có ca nào trong khoảng này');
     }
 
@@ -255,12 +264,14 @@ class StaffPage extends ShopPage {
                     { name: 'phoneNumber', label: 'Số điện thoại', type: 'tel', required: true },
                     { name: 'password', label: 'Mật khẩu (ít nhất 8 ký tự)', type: 'password', required: true },
                 ] : []),
-                { name: 'salary', label: 'Lương tháng (đ)', type: 'number', min: 0, value: employment.salary, required: true },
-                { name: 'workFrom', label: 'Ngày vào làm', type: 'date', value: employment.workFrom ?? isoDate(new Date()), required: true },
+                { name: 'salary', label: 'Lương tháng (đ)', type: 'number', min: 1, value: employment.salary, required: true },
+
+                ...(creating ? [{ name: 'workFrom', label: 'Ngày vào làm', type: 'date', value: isoDate(new Date()), required: true }] : []),
+                { name: 'roleId', label: 'Vai trò', type: 'select', value: roles.find(r => mine.includes(r.name))?.id, options: roles.map(r => [r.id, r.name]) },
             ],
-            body: `<p>Vai trò</p>${switches(roles.map(r => [r.id, r.name]), roles.filter(r => mine.includes(r.name)).map(r => r.id))}`,
-            submit: ({ salary, workFrom, ...account }, form) => {
-                const body = { salary: Number(salary), workFrom, roleIds: picked(form) };
+            submit: ({ salary, workFrom, roleId, ...account }) => {
+                if (!roleId) throw new Error('Hãy tạo vai trò trong Cài đặt cửa hàng trước');
+                const body = { salary: Number(salary), workFrom, roleId: Number(roleId) };
                 return creating
                     ? authorized('POST', `/employment/${this.shop.id}`, { body: { ...body, registerRequest: account } })
                     : authorized('PUT', `/employment/${employment.id}`, { body });

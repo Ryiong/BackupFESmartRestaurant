@@ -167,7 +167,13 @@ class AppNavigation extends BaseComponent {
 
     isAllowed(id) {
         const allowed = ALLOWED[this.getAttribute('shop-status')];
-        return !allowed || allowed.includes(id);
+        return (!allowed || allowed.includes(id)) && (!this.granted || this.granted.includes(id));
+    }
+
+    restrict(pages) {
+        this.granted = pages;
+        this.querySelector('shop-switcher').disableCreate();
+        this.syncAccess();
     }
 
     syncAccess() {
@@ -209,7 +215,8 @@ class AppNavigation extends BaseComponent {
 
     show(id) {
         const pages = this.pages;
-        const current = pages.find(p => p.dataset.page === id && this.isAllowed(id)) || pages[0];
+        const current = pages.find(p => p.dataset.page === id && this.isAllowed(id))
+            || pages.find(p => this.isAllowed(p.dataset.page)) || pages[0];
         if (!current) {
             return;
         }
