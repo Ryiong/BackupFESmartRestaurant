@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gọi món</title>
+    <link href="/statics/css/output.css" rel="stylesheet">
+</head>
+
+<body>
+    <main class="mx-auto flex h-dvh w-full max-w-3xl flex-col gap-3 p-3">
+        <header class="flex items-center gap-3">
+            <span data-icon="logo" aria-hidden="true" class="block size-10 shrink-0 text-primary-surface"></span>
+            <div class="min-w-0 flex-1">
+                <h2 class="text-primary-surface">Gọi món</h2>
+                <p id="table-name" class="text-primary-on-tint! empty:hidden"></p>
+            </div>
+            <button type="button" id="history-button" hidden class="shrink-0 cursor-pointer rounded-xl border border-app-control bg-app-white px-3 py-2">Món đã gọi</button>
+        </header>
+        <p id="message" role="status" class="rounded-2xl bg-app-white p-3 text-center empty:hidden"></p>
+        <menu-picker hidden class="min-h-0 flex-1"></menu-picker>
+        <button type="button" id="send" hidden disabled class="min-h-12 w-full shrink-0 cursor-pointer rounded-full bg-primary-surface2 font-bold! text-primary-accent uppercase disabled:pointer-events-none disabled:opacity-40">Gửi đơn</button>
+    </main>
+
+    <script type="module" src="/statics/js/fragments/CustomerOrder.js"></script>
+</body>
+
+</html>
