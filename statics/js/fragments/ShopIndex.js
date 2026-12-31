@@ -13,6 +13,7 @@ import '../pages/StaffPage.js';
 import '../pages/PrintersPage.js';
 import './Navigation.js';
 import { Realtime } from '../services/Realtime.js';
+import { LocalAgent } from '../services/LocalAgent.js';
 import { printFailed } from '../pages/printFailed.js';
 import { attendanceQrDialog } from '../pages/attendanceQr.js';
 import { AuthServices } from '../services/AuthServices.js';
@@ -75,6 +76,7 @@ function selectShop(id) {
     setStatus(statusOf(selected), selected?.statusReason);
     if (statusOf(selected) === 'active') {
         const { id } = selected;
+        LocalAgent.sync(id, () => selected?.id === id);
         Realtime.watch(id).then(() => {
             if (selected?.id === id) loadOverview();
         });

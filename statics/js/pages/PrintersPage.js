@@ -1,28 +1,20 @@
 import { authorized } from '../services/HttpClient.js';
 import { ASSETS } from '../utils/format.js';
+import { LocalAgent } from '../services/LocalAgent.js';
 import { ShopPage, badge, button, section, table, modal, formModal, confirmModal, esc } from './ui.js';
 
-// BE không có API liệt kê, mã này do InitConfig của BE tạo theo thứ tự
-export const PRINTER_AREAS = [['1', 'Bếp'], ['2', 'Quầy bar']];
+// khu vực lấy theo tên trong api; id dùng khi quán chưa có máy in ở khu vực đó
+const PRINTER_AREAS = { KITCHEN: { id: 1, label: 'Bếp' }, BAR: { id: 2, label: 'Quầy bar' } };
+// BE chưa có API liệt kê quy tắc in, InitConfig của BE tạo theo thứ tự
 export const PRINT_RULES = {
-    KITCHEN_ORDER: { id: 1, areaId: 1, label: 'Phiếu bếp' },
-    VOID_ITEM: { id: 2, areaId: 1, label: 'Phiếu huỷ món' },
-    PROVISIONAL_BILL: { id: 3, areaId: 2, label: 'Phiếu tạm tính' },
-    RECEIPT: { id: 4, areaId: 2, label: 'Hoá đơn' },
+    KITCHEN_ORDER: { id: 1, area: 'KITCHEN', label: 'Phiếu bếp' },
+    VOID_ITEM: { id: 2, area: 'KITCHEN', label: 'Phiếu huỷ món' },
+    PROVISIONAL_BILL: { id: 3, area: 'BAR', label: 'Phiếu tạm tính' },
+    RECEIPT: { id: 4, area: 'BAR', label: 'Hoá đơn' },
 };
-const AGENT_URL = 'http://127.0.0.1:9999';
 const INSTALLER_URL = '/statics/app/SmartRestaurantPrinterSetup.exe';
 
-/** Trình duyệt không đọc được máy in của máy tính, phải hỏi chương trình máy chủ in */
-async function localPrinters() {
-    const response = await fetch(`${AGENT_URL}/printers`, { signal: AbortSignal.timeout(5000) })
-        .catch(() => { throw new Error('Không gọi được chương trình máy chủ in. Hãy mở chương trình trên máy này.'); });
-    if (!response.ok) throw new Error(`Chương trình máy chủ in chưa hỗ trợ liệt kê máy in (mã ${response.status})`);
-    const data = await response.json();
-    return (Array.isArray(data) ? data : data?.data ?? []).map(p => typeof p === 'string' ? p : p?.name).filter(Boolean);
-}
-
-function printerPicker(onPick) {
+function printerPicker(host, onPick) {
     const element = modal(`
         <h2 class="text-xl!">Chọn máy in trong máy</h2>
         <div data-part="list" class="flex flex-col gap-2" aria-live="polite"></div>
@@ -31,7 +23,7 @@ function printerPicker(onPick) {
     const load = async () => {
         list.innerHTML = '<p>Đang tìm máy in...</p>';
         try {
-            const names = await localPrinters();
+            const names = await LocalAgent.printers(host);
             list.innerHTML = names.length
                 ? names.map(name => `<button type="button" data-printer="${esc(name)}" class="rounded-xl border border-app-control px-4 py-2 text-left cursor-pointer hover:bg-primary-tint">${esc(name)}</button>`).join('')
                 : '<p>Máy tính chưa cài máy in nào.</p>';
@@ -80,7 +72,7 @@ class PrintersPage extends ShopPage {
             authorized('GET', `/printer/${shopId}`),
         ]);
         const host = server === undefined ? read(this.hostKey, null) : server;
-        return { host, printers: (printers ?? []).map(p => ({ ...p, areaId: p.printerArea?.id })) };
+        return { host, printers: printers ?? [] };
     }
 
     draw({ host, printers }) {
@@ -95,8 +87,8 @@ class PrintersPage extends ShopPage {
             + section('Máy in', 'Mỗi máy in thuộc một khu vực: bếp hoặc quầy bar.', button('+ Thêm máy in', 'addPrinter', { tone: 'primary' }))
             + table(['Tên', 'Kết nối', 'Khu vực', ''], printers.map(p => [
                 esc(p.name), esc(p.type === 'LAN' ? `LAN ${p.ipAddress}:${p.port}` : `USB ${p.systemName}`),
-                esc(PRINTER_AREAS.find(([id]) => Number(id) === p.areaId)?.[1] ?? ''),
-                `<div class="flex flex-wrap justify-end gap-2">${Object.entries(PRINT_RULES).filter(([, r]) => r.areaId === p.areaId)
+                esc(PRINTER_AREAS[p.printerArea?.name]?.label ?? p.printerArea?.name ?? ''),
+                `<div class="flex flex-wrap justify-end gap-2">${Object.entries(PRINT_RULES).filter(([, r]) => r.area === p.printerArea?.name)
                     .map(([key, r]) => button(`In thử ${r.label.toLowerCase()}`, 'test', { id: `${p.id}:${key}` })).join('')}${button('Xoá', 'removePrinter', { id: p.id, tone: 'danger' })}</div>`,
             ]), 'Chưa có máy in');
     }
@@ -110,6 +102,10 @@ class PrintersPage extends ShopPage {
             submit: async ({ name }) => {
                 const created = await authorized('POST', `/host-device/${this.shop.id}/register`, { body: { name } });
                 write(this.hostKey, created);
+                // Đổi token khi đăng ký lại và thay đổi file prop
+                LocalAgent.connect(created)
+                    .then(connected => { write(this.hostKey, connected); this.reload(); })
+                    .catch(error => console.warn(error.message));
             },
         });
     }
@@ -117,20 +113,8 @@ class PrintersPage extends ShopPage {
     async connect() {
         const host = this.data.host;
         if (!host) throw new Error('Hãy đăng ký máy chủ trước');
-        try {
-            const response = await fetch(`${AGENT_URL}/host-device/sign-up`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token: host.token, hostId: host.id }),
-            });
-            if (!response.ok) throw new Error(`Chương trình máy chủ in từ chối (mã ${response.status})`);
-        } catch (error) {
-            throw error.message.startsWith('Chương trình') ? error
-                : new Error('Không gọi được chương trình máy chủ in. Hãy mở chương trình trên máy này rồi thử lại.');
-        }
-        if (host.status !== 'READY') {
-            const activated = await authorized('PATCH', `/host-device/${host.id}`);
-            write(this.hostKey, { ...host, ...activated, status: activated?.status ?? 'READY' });
-        }
+        const connected = await LocalAgent.connect(host);
+        if (connected !== host) write(this.hostKey, connected);
     }
 
     addPrinter() {
@@ -141,7 +125,8 @@ class PrintersPage extends ShopPage {
             title: 'Thêm máy in',
             fields: [
                 { name: 'name', label: 'Tên hiển thị', required: true },
-                { name: 'printerAreaId', label: 'Khu vực in', type: 'select', options: PRINTER_AREAS },
+                { name: 'printerAreaId', label: 'Khu vực in', type: 'select', options: Object.entries(PRINTER_AREAS).map(([name, area]) =>
+                    [String(this.data.printers.find(p => p.printerArea?.name === name)?.printerArea.id ?? area.id), area.label]) },
                 { name: 'type', label: 'Kết nối', type: 'select', options: [['USB', 'USB'], ['LAN', 'LAN / Wi-Fi']] },
                 { name: 'systemName', label: 'Tên máy in trong hệ điều hành (USB)' },
                 { name: 'ipAddress', label: 'Địa chỉ IP (LAN)', placeholder: '192.168.1.50' },
@@ -167,7 +152,7 @@ class PrintersPage extends ShopPage {
         });
         const systemName = form.elements.systemName;
         systemName.insertAdjacentHTML('afterend', button('Chọn máy in…', 'pickPrinter'));
-        systemName.nextElementSibling.addEventListener('click', () => printerPicker(name => {
+        systemName.nextElementSibling.addEventListener('click', () => printerPicker(this.data.host, name => {
             systemName.value = name;
             form.elements.name.value ||= name;
         }));
