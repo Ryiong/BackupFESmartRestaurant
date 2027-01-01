@@ -1,18 +1,21 @@
 /**
  * Giảm số request:
  *  - các request đọc giống hệt nhau đang chạy thì dùng chung một request
- *  - dữ liệu của quán được giữ tới khi backend báo nhóm đó thay đổi, chỉ khi WebSocket đang nối
- *  - doanh thu ngày đã qua không đổi nữa, thanh toán chỉ làm mới doanh thu hôm nay
- * Thao tác ghi của chính trình duyệt này cũng xoá dữ liệu đã giữ.
+ *  - dữ liệu của quán được giữ 1 phút, chuyển qua lại giữa các mục không gọi lại API
+ *  - doanh thu ngày đã qua không đổi nữa nên giữ lâu hơn
+ * Thao tác ghi của chính trình duyệt này xoá dữ liệu đã giữ; thay đổi từ máy khác thấy sau tối đa 1 phút.
+ * Gọi với { fresh: true } khi bắt buộc phải lấy dữ liệu mới (vd: đơn của bàn trước khi thanh toán).
  */
-const LIVE_AGE = 5 * 60000; // phòng khi kết nối chết mà chưa phát hiện
+const KEEP_AGE = 60000;
 const PAST_AGE = 60 * 60000;
 
-// nhóm thay đổi: orders (bàn, đơn), staff (nhân viên, ca, chấm công), stock (thực đơn, kho), today (doanh thu hôm nay)
+// nhóm thay đổi: orders (bàn, đơn), staff (nhân viên, ca, chấm công), stock (thực đơn, kho), printers, today (doanh thu hôm nay)
 const GROUPS = [
     [/^\/(area\/shop|tables\/area|order)\//, ['orders']],
     [/^\/(employment|shift|work-schedule|role)\//, ['staff']],
     [/^\/(category|product|ingredient|recipe-ingredients|inventory-document)\//, ['stock']],
+    // không giữ /printer/host/{id} vì đó là lệnh hỏi máy in
+    [/^\/(printer|host-device)\/\d+$/, ['printers']],
 ];
 const REPORTS = {
     DAILY_SALES_REVENUE: ['today'],
@@ -21,8 +24,7 @@ const REPORTS = {
 
 const saved = new Map();
 const pending = new Map();
-const version = { orders: 0, staff: 0, stock: 0, today: 0 };
-let live = false;
+const version = { orders: 0, staff: 0, stock: 0, printers: 0, today: 0 };
 
 const today = () => {
     const d = new Date();
@@ -34,15 +36,15 @@ function policy(method, path, body) {
     if (path.startsWith('/dashboard/')) {
         const types = body?.types ?? [];
         if (types.join() === 'DAILY_SALES_REVENUE' && body.fromDate < today()) {
-            return { groups: [], age: PAST_AGE, needsLive: false };
+            return { groups: [], age: PAST_AGE };
         }
-        return { groups: REPORTS[types.join()] ?? ['orders', 'staff', 'stock'], age: LIVE_AGE, needsLive: true };
+        return { groups: REPORTS[types.join()] ?? ['orders', 'staff', 'stock'], age: KEEP_AGE };
     }
     // POST nhưng chỉ tính lương, không ghi gì
     const salary = method === 'POST' && path.endsWith('/salaray');
     if (method !== 'GET' && !salary) return null;
     const groups = GROUPS.find(([pattern]) => pattern.test(path))?.[1];
-    return groups ? { groups, age: LIVE_AGE, needsLive: true } : { groups: [], age: 0 };
+    return groups ? { groups, age: KEEP_AGE } : { groups: [], age: 0 };
 }
 
 export const RequestCache = {
@@ -53,23 +55,10 @@ export const RequestCache = {
         }
     },
 
-    clear() {
-        for (const group in version) version[group]++;
-        saved.clear();
-        pending.clear();
-    },
-
-    set live(value) {
-        if (live === value) return;
-        live = value;
-        // mất kết nối thì không còn biết dữ liệu nào đã đổi
-        if (!value) this.clear();
-    },
-
-    async run(method, path, { body, query } = {}, send) {
+    async run(method, path, { body, query, fresh } = {}, send) {
         const rule = policy(method, path, body);
         if (!rule) {
-            const groups = ['orders', 'staff', 'stock', ...(path.includes('/payment/') ? ['today'] : [])];
+            const groups = ['orders', 'staff', 'stock', 'printers', ...(path.includes('/payment/') ? ['today'] : [])];
             this.invalidate(groups);
             try {
                 return await send();
@@ -79,13 +68,13 @@ export const RequestCache = {
         }
         const key = JSON.stringify([method, path, query, body]);
         const hit = saved.get(key);
-        if (hit && (live || !rule.needsLive) && Date.now() < hit.until) return structuredClone(hit.value);
+        if (!fresh && hit && Date.now() < hit.until) return structuredClone(hit.value);
 
-        let entry = pending.get(key);
+        let entry = fresh ? null : pending.get(key);
         if (!entry) {
             const versions = () => rule.groups.map(g => version[g]).join();
             const started = versions();
-            const keep = rule.age > 0 && (live || !rule.needsLive);
+            const keep = rule.age > 0;
             entry = { groups: rule.groups };
             entry.promise = send().then(value => {
                 // có thay đổi trong lúc đang tải thì không giữ lại

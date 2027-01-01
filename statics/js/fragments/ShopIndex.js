@@ -12,9 +12,7 @@ import '../pages/StoragePage.js';
 import '../pages/StaffPage.js';
 import '../pages/PrintersPage.js';
 import './Navigation.js';
-import { Realtime } from '../services/Realtime.js';
 import { LocalAgent } from '../services/LocalAgent.js';
-import { printFailed } from '../pages/printFailed.js';
 import { attendanceQrDialog } from '../pages/attendanceQr.js';
 import { AuthServices } from '../services/AuthServices.js';
 import { ShopServices } from '../services/ShopServices.js';
@@ -33,12 +31,7 @@ let shops = [];
 let selected = null;
 
 const toLogin = () => location.replace(LOGIN_URL);
-addEventListener('session-expired', () => {
-    Realtime.stop();
-    toLogin();
-});
-addEventListener('shop-changed', e => document.querySelector('shop-overview').update(e.detail.payment));
-addEventListener('print-failed', e => printFailed(selected.id, e.detail));
+addEventListener('session-expired', toLogin);
 
 function readShopId() {
     try { return Number(localStorage.getItem(SHOP_KEY)); } catch { return null; }
@@ -77,11 +70,7 @@ function selectShop(id) {
     if (statusOf(selected) === 'active') {
         const { id } = selected;
         LocalAgent.sync(id, () => selected?.id === id);
-        Realtime.watch(id).then(() => {
-            if (selected?.id === id) loadOverview();
-        });
-    } else {
-        Realtime.stop();
+        loadOverview();
     }
 }
 

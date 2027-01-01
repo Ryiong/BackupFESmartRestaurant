@@ -18,10 +18,10 @@ async function call(path, options = {}) {
     }
 }
 
-// message có thể là: mảng tên, mảng {name | systemName}, hoặc bọc trong data / payload
+// local app gửi {id, command, t: [tên máy in]}; vẫn nhận cả mảng trần hoặc bọc trong data / payload
 function printerNames(body) {
     const data = JSON.parse(body);
-    const list = [data, data?.data, data?.payload].find(Array.isArray);
+    const list = [data, data?.t, data?.data, data?.payload].find(Array.isArray);
     if (!list) {
         throw new Error('Chương trình máy chủ in trả về dữ liệu không đúng định dạng');
     }
@@ -57,8 +57,8 @@ export const LocalAgent = {
         return queue;
     },
 
-    // lấy danh sách máy in khi nghe /host/{id}/printers
-    printers(host) {
+    // nhờ BE gửi lệnh GET_PRINTERS tới local app rồi nghe trả lời ở /host/{id}/printers
+    printers(host, shopId) {
         return new Promise((resolve, reject) => {
             const client = new Client({
                 brokerURL: WS_URL,
@@ -80,7 +80,7 @@ export const LocalAgent = {
                     }
                 });
                 // Chờ đăng ký tránh lọt mess
-                setTimeout(() => call('/printers').catch(error => finish(reject, error)), 300);
+                setTimeout(() => authorized('GET', `/printer/host/${shopId}`).catch(error => finish(reject, error)), 300);
             };
             client.onStompError = client.onWebSocketClose = () => finish(reject, new Error('Không kết nối được tới máy chủ để nhận danh sách máy in'));
             client.activate();

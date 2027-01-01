@@ -43,7 +43,7 @@ export const Recipes = {
 
 export const Orders = {
     byDate: (shopId, date) => authorized('GET', `/order/${shopId}`, { query: { date } }),
-    current: tableId => authorized('GET', `/order/table/${tableId}`),
+    current: (tableId, options) => authorized('GET', `/order/table/${tableId}`, options),
     add: (shopId, tableId, itemRequests) => authorized('POST', `/order/${shopId}`, { body: { tableId, itemRequests } }),
     removeItems: (shopId, tableId, orderItemIds) => authorized('DELETE', `/order/${shopId}`, { body: { tableId, orderItemIds } }),
     pay: (shopId, orderId) => authorized('POST', `/order/${shopId}/payment/${orderId}`),

@@ -1,13 +1,10 @@
 import { Areas, Tables, Orders } from '../services/ResourceServices.js';
 import { authorized } from '../services/HttpClient.js';
-import { Realtime } from '../services/Realtime.js';
 import { ShopPage, badge, button, chips, empty, modal, money, confirmModal, esc } from './ui.js';
 import { addDishes, activeItems, compactItems, hhmm, itemTable, orderTotal } from './orderView.js';
 import { PRINT_RULES } from './PrintersPage.js';
 import { customerOrderUrl, qrDialog } from './qrDialog.js';
 
-// chỉ hỏi lại định kỳ khi mất kết nối WebSocket
-const REFRESH = 5000;
 // từ độ rộng này chi tiết bàn hiện thành khung bên cạnh sơ đồ, nhỏ hơn thì là popup
 const isWide = () => matchMedia('(min-width: 1200px)').matches;
 const PANEL = 'hidden max-h-[calc(100dvh-9rem)] flex-col gap-3 self-start overflow-y-auto rounded-3xl border border-primary-tint bg-app-white p-5 min-[1200px]:sticky min-[1200px]:top-0 min-[1200px]:flex';
@@ -34,7 +31,6 @@ class TablesPage extends ShopPage {
             table: id => this.openTable(this.find(id)),
             closePanel: () => { this.selected = null; this.draw(this.data); },
         });
-        addEventListener('shop-changed', () => this.refresh());
     }
 
     reset() {
@@ -44,22 +40,6 @@ class TablesPage extends ShopPage {
 
     find(id) {
         return this.data?.flatMap(a => a.tables).find(t => t.id === id);
-    }
-
-    async load(shop) {
-        clearInterval(this.timer);
-        await super.load(shop);
-        clearInterval(this.timer);
-        this.timer = setInterval(() => {
-            if (!Realtime.connected || this.stale) this.refresh();
-        }, REFRESH);
-    }
-
-    // đang ẩn hoặc đang mở popup thì đánh dấu lại để tải sau
-    refresh() {
-        if (!this.shop) return;
-        this.stale = document.hidden || !this.checkVisibility() || Boolean(document.querySelector('dialog[open]'));
-        if (!this.stale) this.reload();
     }
 
     async fetch() {
@@ -119,7 +99,7 @@ class TablesPage extends ShopPage {
         let error = '';
         if (table.orderStatus === 'OCCUPIED') {
             try {
-                order = await Orders.current(table.id);
+                order = await Orders.current(table.id, { fresh: true });
             } catch (e) {
                 error = e.message;
             }
@@ -283,7 +263,7 @@ class TablesPage extends ShopPage {
         let order = null;
         if (table.orderStatus === 'OCCUPIED') {
             try {
-                order = await Orders.current(table.id);
+                order = await Orders.current(table.id, { fresh: true });
             } catch (error) {
                 return this.run(() => { throw error; });
             }

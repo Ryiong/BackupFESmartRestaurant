@@ -14,7 +14,7 @@ export const PRINT_RULES = {
 };
 const INSTALLER_URL = '/statics/app/SmartRestaurantPrinterSetup.exe';
 
-function printerPicker(host, onPick) {
+function printerPicker(host, shopId, onPick) {
     const element = modal(`
         <h2 class="text-xl!">Chọn máy in trong máy</h2>
         <div data-part="list" class="flex flex-col gap-2" aria-live="polite"></div>
@@ -23,7 +23,7 @@ function printerPicker(host, onPick) {
     const load = async () => {
         list.innerHTML = '<p>Đang tìm máy in...</p>';
         try {
-            const names = await LocalAgent.printers(host);
+            const names = await LocalAgent.printers(host, shopId);
             list.innerHTML = names.length
                 ? names.map(name => `<button type="button" data-printer="${esc(name)}" class="rounded-xl border border-app-control px-4 py-2 text-left cursor-pointer hover:bg-primary-tint">${esc(name)}</button>`).join('')
                 : '<p>Máy tính chưa cài máy in nào.</p>';
@@ -152,7 +152,7 @@ class PrintersPage extends ShopPage {
         });
         const systemName = form.elements.systemName;
         systemName.insertAdjacentHTML('afterend', button('Chọn máy in…', 'pickPrinter'));
-        systemName.nextElementSibling.addEventListener('click', () => printerPicker(this.data.host, name => {
+        systemName.nextElementSibling.addEventListener('click', () => printerPicker(this.data.host, this.shop.id, name => {
             systemName.value = name;
             form.elements.name.value ||= name;
         }));
